@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createLesson, PictureError } from "@/lib/create";
+import { createLesson, PictureError, typeOf } from "@/lib/create";
 import { DETAILS, SCOPES, SHEET, type Detail, type Scope } from "@/lib/engine/types";
 import { allow, ensureOwner, limit, sameOrigin, visitorKey } from "@/lib/guard";
 import { countLessons, MAX_LESSONS, saveLesson } from "@/lib/lessons";
@@ -35,10 +35,10 @@ export async function POST(req: Request) {
     // Protects the database and the bill if many addresses are used at once.
     if (!(await allow("lesson:all", limit("LESSONS_PER_DAY", 1000)))) return fail(429, "Many lessons were made today, so this is closed until tomorrow.");
     const owner = await ensureOwner();
-    if ((await countLessons(owner)) >= MAX_LESSONS) return fail(409, `You have ${MAX_LESSONS} lessons. Delete one to make room.`);
+    if ((await countLessons(owner)) >= MAX_LESSONS) return fail(409, "Your lesson list is full. Delete one to make room.");
     const { lesson, image, sharing } = await createLesson(Buffer.from(await file.arrayBuffer()), { frame, detail, scope });
     const id = await saveLesson(owner, lesson, image, sharing);
-    const body: CreateReply = id ? { id } : { draft: { ...lesson, id: "draft", image: `data:image/jpeg;base64,${image.toString("base64")}`, access: "draft" } };
+    const body: CreateReply = id ? { id } : { draft: { ...lesson, id: "draft", image: `data:${typeOf(image)};base64,${image.toString("base64")}`, access: "draft" } };
     return NextResponse.json(body, { status: 201 });
   } catch (e) {
     if (e instanceof PictureError) return fail(422, e.message);

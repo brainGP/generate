@@ -20,8 +20,12 @@ export type StoredLesson = {
   /** Hidden by reports or by the operator; the owner cannot share it again. */
   blocked: boolean;
   createdAt: Date;
+  /** When a private lesson is deleted. Null or missing while it is shared, or when lessons are kept forever. */
+  expiresAt?: Date | null;
 };
-export type CardRow = Pick<StoredLesson, "id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt">;
+/** What a reviewer decided, kept so that several people can work together and undo mistakes. */
+export type Decision = { lessonId: string; by: string; approved: boolean; at: Date };
+export type CardRow = Pick<StoredLesson, "id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt">;
 
 export interface Store {
   insert(l: StoredLesson, image: Buffer): Promise<void>;
@@ -43,6 +47,29 @@ export interface Store {
   /** Adds one report per reporter and returns how many there are. */
   report(id: string, reporter: string): Promise<number>;
   block(id: string): Promise<void>;
+  /** Puts a decided lesson back in the queue. */
+  requeue(id: string): Promise<boolean>;
+  logDecision(d: Decision): Promise<void>;
+  /** The latest decision for each lesson, newest first. */
+  decisions(limit: number): Promise<Decision[]>;
+
+  /** Sets or clears the day a lesson is deleted, together with its picture and drawings. */
+  expire(id: string, at: Date | null): Promise<void>;
+  /** The same for every private lesson of one owner. */
+  expireOwn(owner: string, at: Date | null): Promise<void>;
+  /** Moves all lessons from one owner to another. */
+  adopt(from: string, to: string): Promise<void>;
+
+  /** Private codes are only ever stored as hashes. */
+  saveCode(hash: string, owner: string): Promise<void>;
+  codeOwner(hash: string): Promise<string | null>;
+  hasCode(owner: string): Promise<boolean>;
+  dropCodes(owner: string): Promise<void>;
+
+  /** Keeps a drawing unless a newer one is already stored. */
+  putDrawing(lessonId: string, method: string, data: Buffer, at: number): Promise<boolean>;
+  drawing(lessonId: string, method: string): Promise<{ data: Buffer; at: number } | null>;
+
   /** Adds one to a daily counter and returns the new value. */
   hit(key: string, day: string): Promise<number>;
 }

@@ -14,8 +14,12 @@ export async function getOwner(): Promise<string | null> {
 
 export async function ensureOwner(): Promise<string> {
   const id = (await getOwner()) ?? crypto.randomUUID();
-  (await cookies()).set(COOKIE, id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL), path: "/", maxAge: 60 * 60 * 24 * 365 });
+  await setOwner(id);
   return id;
+}
+export async function clearOwner() { (await cookies()).delete(COOKIE); }
+export async function setOwner(id: string) {
+  (await cookies()).set(COOKIE, id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL), path: "/", maxAge: 60 * 60 * 24 * 365 });
 }
 
 /** Rejects writes sent from another website. */
@@ -45,7 +49,4 @@ export function visitorKey(req: Request): string {
   return createHash("sha256").update(`${salt}:${new Date().toISOString().slice(0, 10)}:${ip}`).digest("hex").slice(0, 32);
 }
 
-export const limit = (name: string, fallback: number) => {
-  const n = Number(process.env[name]);
-  return Number.isFinite(n) && process.env[name] !== undefined && process.env[name] !== "" ? n : fallback;
-};
+export { limit } from "./limit";

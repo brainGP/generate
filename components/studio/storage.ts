@@ -5,7 +5,7 @@ import type { LessonView } from "@/lib/view";
 
 /** One pencil line. Points are flat [x, y, pressure, ...] in sheet units. */
 export type Ink = { step: StepId; pts: number[]; /** Laid down with the side of the pencil, for tone. */ soft?: true; /** Pencil grade; older drawings have none. */ grade?: Grade };
-export type Progress = { step: number; /** Part or square within the step. */ part?: number; ink: Ink[]; scores: Partial<Record<StepId, number>> };
+export type Progress = { /** When it was last changed. */ at?: number; step: number; /** Part or square within the step. */ part?: number; ink: Ink[]; scores: Partial<Record<StepId, number>> };
 
 const key = (id: string) => `contour:progress:${id}`;
 /** Each method keeps its own drawing. "Big to small" uses the plain lesson id. */

@@ -2,8 +2,9 @@ import "server-only";
 import type { Geometry, Lesson, Stroke } from "./engine/types";
 import { isUuid } from "./ids";
 import { hasReviewer, manualReview } from "./admin";
+import { limit } from "./limit";
 import { getStore } from "./store";
-import type { CardRow, StoredLesson } from "./store/types";
+import type { CardRow, Store, StoredLesson } from "./store/types";
 import type { LessonCard, LessonView } from "./view";
 
 export const MAX_LESSONS = 100;
@@ -13,8 +14,22 @@ const previewOf = (g: Geometry): Stroke[] =>
   [...g.strokes.outline.slice(0, 60), ...g.strokes.forms.slice(0, 80), ...g.strokes.details.slice(0, 60)].map((s) => s.map(Math.round));
 const toCard = (r: CardRow): LessonCard => ({
   id: r.id, title: r.title, width: r.width, height: r.height, strokes: r.preview, image: `/api/lessons/${r.id}/image`,
-  meta: r.meta,
+  meta: r.meta, ...(r.expiresAt && +r.expiresAt - Date.now() < 14 * DAY && { left: Math.max(1, Math.ceil((+r.expiresAt - Date.now()) / DAY)) }),
 });
+const DAY = 86_400_000;
+/** Private lessons are deleted this many days after they were last opened. 0 keeps them forever. */
+export const keepDays = () => Math.max(0, limit("KEEP_DAYS", 90));
+/** People with a private code are kept four times as long: they have shown that they want to come back. */
+export async function lastDay(store: Store, owner: string): Promise<Date | null> {
+  const n = keepDays();
+  return n ? new Date(Date.now() + n * DAY * ((await store.hasCode(owner)) ? 4 : 1)) : null;
+}
+/** Opening a private lesson starts its time again, at most once a day. */
+async function touch(store: Store, l: StoredLesson) {
+  const at = l.publishedAt || l.waiting ? null : await lastDay(store, l.ownerId);
+  if (at === null ? Boolean(l.expiresAt) : Math.abs(+at - +(l.expiresAt ?? 0)) > DAY) await store.expire(l.id, at);
+}
+
 const isPublic = (l: StoredLesson) => Boolean(l.publishedAt) && !l.blocked;
 
 /** Yours, or public. A stranger's private id looks exactly like a missing one. */
@@ -33,7 +48,7 @@ export async function saveLesson(owner: string, lesson: Lesson, image: Buffer, c
   const id = crypto.randomUUID(), { width, height } = lesson.geometry;
   await store.insert({
     id, ownerId: owner, title: `${lesson.coaching.difficulty} drawing`, meta: `${lesson.coaching.minutes} min`, width, height, lesson, preview: previewOf(lesson.geometry),
-    shareable: check.shareable, shareNote: check.note, waiting: false, publishedAt: null, blocked: false, createdAt: new Date(),
+    shareable: check.shareable, shareNote: check.note, waiting: false, publishedAt: null, blocked: false, createdAt: new Date(), expiresAt: await lastDay(store, owner),
   }, image);
   return id;
 }
@@ -41,8 +56,10 @@ export async function saveLesson(owner: string, lesson: Lesson, image: Buffer, c
 export async function findLesson(id: string, owner: string | null): Promise<LessonView | null> {
   const hit = await readable(id, owner);
   if (!hit) return null;
-  const { l } = hit, access = l.ownerId !== owner ? "guest" : isPublic(l) ? "public" : l.waiting ? "waiting" : "private";
-  return { id, image: `/api/lessons/${id}/image`, access, ...l.lesson };
+  const { l } = hit, mine = l.ownerId === owner;
+  if (mine) await touch(hit.store, l).catch((e) => console.error("[lessons] touch", e));
+  const access = !mine ? "guest" : isPublic(l) ? "public" : l.waiting ? "waiting" : "private";
+  return { id, image: `/api/lessons/${id}/image`, access, synced: mine && (await hit.store.hasCode(l.ownerId)), ...l.lesson };
 }
 export async function findImage(id: string, owner: string | null) { return (await readable(id, owner))?.store.image(id) ?? null; }
 export async function deleteLesson(id: string, owner: string | null) { return isUuid(id) && owner ? ((await (await getStore())?.remove(id, owner)) ?? false) : false; }
@@ -53,6 +70,8 @@ export async function setPublic(id: string, owner: string | null, on: boolean): 
   if (!store || !owner || !l || l.ownerId !== owner) return "missing";
   if (on && l.blocked) return { refused: "This picture was removed from the gallery and cannot be shared again." };
   if (on && !l.shareable) return { refused: l.shareNote ?? "This picture cannot be shared. It stays private." };
+  // Shared lessons are kept; one made private again gets a new date.
+  await store.expire(id, on ? null : await lastDay(store, owner));
   if (on && manualReview()) return (await store.setWaiting(id, owner, true)) ? "waiting" : "missing";
   return (await store.setPublic(id, owner, on ? new Date() : null)) ? "ok" : "missing";
 }
@@ -62,5 +81,32 @@ export async function reportLesson(id: string, reporter: string): Promise<boolea
   const store = isUuid(id) ? await getStore() : null, l = await store?.find(id);
   if (!store || !l || !isPublic(l) || l.ownerId === reporter) return false;
   if ((await store.report(id, reporter)) >= REPORTS_TO_HIDE) await (hasReviewer() ? store.hold(id) : store.block(id));
+  return true;
+}
+
+/** Your own drawing for a lesson, kept so it can be opened on another device. */
+export async function saveDrawing(id: string, owner: string | null, method: string, data: Buffer, at: number): Promise<"ok" | "older" | "missing"> {
+  const store = isUuid(id) && owner ? await getStore() : null, l = await store?.find(id);
+  if (!store || !owner || !l || l.ownerId !== owner || !(await store.hasCode(owner))) return "missing";
+  return (await store.putDrawing(id, method, data, at)) ? "ok" : "older";
+}
+export async function findDrawing(id: string, owner: string | null, method: string) {
+  const store = isUuid(id) && owner ? await getStore() : null, l = await store?.find(id);
+  return store && l && l.ownerId === owner ? store.drawing(id, method) : null;
+}
+
+/** A reviewer may see a picture only while it is, or was, offered for the gallery. */
+export async function findReviewImage(id: string) {
+  const store = isUuid(id) ? await getStore() : null, l = await store?.find(id);
+  return store && l && (l.waiting || l.blocked || l.publishedAt) ? store.image(id) : null;
+}
+export async function decide(id: string, by: string, what: "approve" | "refuse" | "undo"): Promise<boolean> {
+  const store = await getStore(), l = await store?.find(id);
+  if (!store || !l) return false;
+  if (what === "undo") { await store.expire(id, null); return store.requeue(id); }
+  // Only what its owner offered can be decided on.
+  if (what === "approve" ? !(await store.approve(id)) : !(l.waiting || l.publishedAt)) return false;
+  if (what === "refuse") { await store.block(id); await store.expire(id, await lastDay(store, l.ownerId)); }
+  await store.logDecision({ lessonId: id, by, approved: what === "approve", at: new Date() });
   return true;
 }

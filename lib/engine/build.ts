@@ -2,6 +2,7 @@ import { measure, vanishingPoint } from "./facts";
 import { lineStrength, tangentFlow } from "./flow";
 import { boundaries, Coverage, hatch, join, simplify, smooth, strokeLength, traceEdges } from "./lines";
 import { blur, gradient, grow, toLab, type Raster } from "./raster";
+import { borders } from "./rescue";
 import { segment } from "./segment";
 import { SHEET, type Box, type Detail, type Geometry, type Scope, type Stroke } from "./types";
 
@@ -71,7 +72,15 @@ export function buildGeometry(img: Raster, hints: Hints = {}): Geometry {
   const { w, h } = img, N = w * h, k = SHEET / Math.max(w, h), diag = Math.hypot(w, h), width = Math.round(w * k), height = Math.round(h * k);
   const level = LEVEL[hints.detail ?? "balanced"], scope = hints.scope ?? "auto";
   const lab = toLab(img), frame: Box | null = hints.box ? { x: hints.box.x / k, y: hints.box.y / k, w: hints.box.w / k, h: hints.box.h / k } : null;
-  const mask = scope === "whole" ? null : hints.mask ?? cutOut(lab, w, h, hints, frame, scope === "auto");
+  let mask = scope === "whole" ? null : hints.mask ?? cutOut(lab, w, h, hints, frame, scope === "auto");
+  const everywhere = borders(lab, w, h, new Uint8Array(N).fill(1), 9 * level.t);
+  // Nobody asked to leave anything out, so a cut is only right when next to nothing is lost by it.
+  if (mask && scope === "auto" && !hints.mask) {
+    const near = grow(mask, w, h, Math.round(diag * 0.012));
+    let lost = 0, all = 0;
+    for (const s of everywhere) for (let i = 0; i < s.length; i += 2) { const p = (s[i + 1] | 0) * w + (s[i] | 0); if (frame && !(s[i] > frame.x && s[i] < frame.x + frame.w && s[i + 1] > frame.y && s[i + 1] < frame.y + frame.h)) continue; all++; if (!near[p]) lost++; }
+    if (lost > all * 0.15) mask = null;
+  }
 
   let box: Box = frame ?? { x: 0, y: 0, w, h };
   const allow = mask ? grow(mask, w, h, -Math.round(diag * 0.003)) : new Uint8Array(N).fill(1);
@@ -119,6 +128,21 @@ export function buildGeometry(img: Raster, hints: Hints = {}): Geometry {
   }
   const forms = take(big, diag * 0.026 * level.len, Math.round(220 * level.n));
   const details = take(lines(0.5, 0.75, 2.6, 1.15), diag * 0.008 * level.len, Math.round(850 * level.n));
+
+  // Then every clear border that still has no line. The longest join the outline, short ones are taught with the details.
+  const inside = everywhere.flatMap((s) => {
+    const out: Stroke[] = [];
+    let run: Stroke = [];
+    for (let i = 0; i <= s.length; i += 2) {
+      if (i < s.length && allow[(s[i + 1] | 0) * w + (s[i] | 0)]) run.push(s[i], s[i + 1]);
+      else { if (run.length > 8) out.push(run); run = []; }
+    }
+    return out;
+  });
+  for (const s of take(inside, diag * 0.018 * level.len, Math.round(260 * level.n))) {
+    const l = strokeLength(s);
+    (!mask && l >= diag * 0.1 ? outline : l >= diag * 0.045 ? forms : details).push(s);
+  }
 
   // Tone. Four layers of hatching build up the way a hand does it: thin all over, then denser, then crossed.
   const tone = blur(L, w, h, diag * 0.0028), lo = quantile(tone, 0.03, allow), hi = quantile(tone, 0.97, allow), span = hi - lo;

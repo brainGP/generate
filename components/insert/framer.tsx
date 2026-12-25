@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/components/site/lang";
 import { useEffect, useRef, useState } from "react";
 import type { Box, Geometry } from "@/lib/engine/types";
 
@@ -9,6 +10,7 @@ const CORNERS = { nw: [0, 0], ne: [1, 0], sw: [0, 1], se: [1, 1] } as const;
 export function Framer({ picture, frame, onFrame, lines, locked }: {
   picture: HTMLCanvasElement; frame: Box | null; onFrame: (b: Box | null) => void; lines: Geometry | null; locked: boolean;
 }) {
+  const t = useT();
   const host = useRef<HTMLDivElement>(null), view = useRef<HTMLCanvasElement>(null), grab = useRef<Grab | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const long = Math.max(picture.width, picture.height), W = (picture.width / long) * 1000, H = (picture.height / long) * 1000;
@@ -53,9 +55,9 @@ export function Framer({ picture, frame, onFrame, lines, locked }: {
 
   return (
     <div ref={host} className="framer" style={{ width: size.w, height: size.h }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <canvas ref={view} role="img" aria-label="Your picture" />
+      <canvas ref={view} role="img" aria-label={t("Your picture")} />
       {lines && (
-        <svg className="lines" viewBox={`0 0 ${lines.width} ${lines.height}`} role="img" aria-label="Preview of the lines you will draw">
+        <svg className="lines" viewBox={`0 0 ${lines.width} ${lines.height}`} role="img" aria-label={t("Preview of the lines you will draw")}>
           {(["outline", "forms", "details"] as const).flatMap((s) => lines.strokes[s].map((p, i) => <polyline key={s + i} points={p.join(" ")} />))}
         </svg>
       )}

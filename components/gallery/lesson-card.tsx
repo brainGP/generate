@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/site/lang";
 import type { LessonCard as Card } from "@/lib/view";
 
 const toPath = (s: number[]) => { let d = `M${s[0]} ${s[1]}`; for (let i = 2; i < s.length; i += 2) d += `L${s[i]} ${s[i + 1]}`; return d; };
 
 /** A photograph that redraws itself as its own line work on hover or focus; `lead` does it once on arrival. */
 export function LessonCard({ card, lead = false }: { card: Card; lead?: boolean }) {
+  const t = useT(), [, level, minutes] = /^(?:(\w+), )?(\d+) min$/.exec(card.meta) ?? [], meta = minutes ? `${level ? `${t(level)}, ` : ""}${t("{n} min", { n: minutes })}` : card.meta;
   const [drawn, setDrawn] = useState(false), touched = useRef(false);
   useEffect(() => {
     if (!lead || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -31,7 +33,7 @@ export function LessonCard({ card, lead = false }: { card: Card; lead?: boolean 
           return <path key={i} d={toPath(s)} pathLength={1} style={{ "--t": `${t.toFixed(3)}s`, "--d": `${d.toFixed(3)}s` } as React.CSSProperties} />;
         })}
       </svg>
-      <span className="label"><b>{card.title}</b><span>{card.meta}</span></span>
+      <span className="label"><b>{t(card.title)}</b><span>{card.left ? t("Deleted in {n} days", { n: card.left }) : meta}</span></span>
     </Link>
   );
 }

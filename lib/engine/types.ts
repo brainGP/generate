@@ -40,7 +40,9 @@ export type Scope = (typeof SCOPES)[number];
 
 export type StepCopy = { title: string; instruction: string; tip: string };
 export type Coaching = {
-    title: string;
+  title: string;
+  /** The picture has a face large enough to teach. */
+  face?: true;
   difficulty: "Easy" | "Medium" | "Hard";
   minutes: number;
   steps: Record<StepId, StepCopy>;

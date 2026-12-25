@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { useT } from "@/components/site/lang";
 import { METHODS } from "@/lib/coach/method";
 import { METHOD_IDS, gridLines, stageParts, STAGES, type MethodId } from "@/lib/engine/method";
 import type { Geometry } from "@/lib/engine/types";
@@ -8,16 +9,17 @@ import { useRepaint } from "./paper";
 
 /** Shows this very picture part-way through each method, so the choice needs no jargon. */
 export function MethodPicker({ geometry, suggested, onPick }: { geometry: Geometry; suggested: MethodId; onPick: (m: MethodId) => void }) {
+  const t = useT();
   return (
     <main className="methods">
-      <h1 className="large" tabIndex={-1}>How do you want to learn it?</h1>
+      <h1 className="large" tabIndex={-1}>{t("How do you want to learn it?")}</h1>
       <div className="method-row">
         {METHOD_IDS.map((m) => (
           <button key={m} className="method" onClick={() => onPick(m)} style={{ "--r": geometry.width / geometry.height } as React.CSSProperties}>
-            <span className="method-view"><Halfway geometry={geometry} method={m} />{m === suggested && <span className="label"><b>Suggested for this picture</b></span>}</span>
-            <span className="large">{METHODS[m].name}</span>
-            <span className="read">{METHODS[m].line}</span>
-            <span className="read quiet">{METHODS[m].best}</span>
+            <span className="method-view"><Halfway geometry={geometry} method={m} />{m === suggested && <span className="label"><b>{t("Suggested for this picture")}</b></span>}</span>
+            <span className="large">{t(METHODS[m].name)}</span>
+            <span className="read">{t(METHODS[m].line)}</span>
+            <span className="read quiet">{t(METHODS[m].best)}</span>
           </button>
         ))}
       </div>

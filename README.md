@@ -8,10 +8,14 @@ There is no external AI service. The app finds the lines, shapes and shadows in 
 
 - **Any picture.** Choose, drop, paste or photograph it. Rotate, mirror, brighten, frame one part, and choose how much detail to draw.
 - **Three ways to learn.** *Big to small* (shapes, outline, detail, shadow), *Square by square* (the grid method), or *Light and dark* (shadow shapes first). Each one teaches the same measured lines.
+- **Every clear border.** A second pass looks for borders the first one missed, such as petals of nearly the same colour, and adds them to the lesson.
 - **Part by part.** Every step is split into small areas with directions measured from your picture: where to put the pencil, which way to go, how the line bends.
 - **The right pencil.** Each part says which grade to use (2H to 6B), how to hold it and how hard to press.
 - **Help that fades.** *Trace* the line, then use only its *Marks*, then just *Look*.
 - **Feedback.** Check compares your lines with the photo, shows what is missing, and the last page names what to practise.
+- **Practice.** Seven short exercises at `/practice`, starting with your weakest step.
+- **English and Mongolian.** Every text, including the measured directions.
+- **Your lessons on every device.** A private code opens them elsewhere. No email, no password.
 - **Gallery.** Lessons are private. Sharing is a choice, and shared pictures are checked first.
 
 ## Run it
@@ -34,6 +38,8 @@ Open http://localhost:3000. Without a database, lessons are kept in `.data/`.
 | --- | --- | --- |
 | `MONGODB_URI` or `DATABASE_URL` | yes | Your MongoDB address (`mongodb+srv://...`). Either name works. |
 | `ADMIN_KEY` | for the gallery | A long random value, at least 16 characters. You sign in with it at `/review` to approve shared pictures. Without it, nothing shared becomes public. |
+| `REVIEWERS` | no | More reviewers, as `Name:key, Name:key`. Every decision is logged with a name and can be undone. |
+| `KEEP_DAYS` | no | Private lessons are deleted this many days after they were last opened. Default 90, four times as long with a private code, 0 keeps them for ever. |
 | `MONGODB_DB` | no | Database name, if it is not in the address. |
 
 3. In MongoDB Atlas, open **Network Access** and allow Vercel to connect. Vercel has no fixed addresses by default, so this usually means `0.0.0.0/0` with a strong password and a database user limited to this one database.
@@ -47,8 +53,13 @@ Without a database the app still works on Vercel, but a lesson only lives in the
 - Then a person approves it at `/review`. On Vercel this is always required.
 - Three visitor reports take a picture out of the gallery and back to `/review`.
 - Location and camera data are removed from every upload.
+- A private code is shown once and only its hash is stored, so a lost code cannot be recovered.
 
 Automatic checks make mistakes. That is why a person has the last word.
+
+## Picture quality
+
+The browser scales a picture to at most 1280 pixels and sends it without loss when it fits in one request (Vercel allows 4.5 MB). The lines are found in exactly those pixels. It is then stored without loss up to `LOSSLESS_KB` (700), and as high-quality WebP above that, because large photos would fill a small database quickly.
 
 ## How it works
 
@@ -58,12 +69,15 @@ Automatic checks make mistakes. That is why a person has the last word.
 | `lib/coach` | Lines to words: measured directions, pencil advice, the three methods. |
 | `lib/vision` | Small local models: main subject, faces, nudity. |
 | `lib/store` | MongoDB, or files for local work. |
-| `components/insert`, `studio`, `gallery` | The screens. |
+| `lib/i18n` | The two languages. English text is the key; a test fails when a translation is missing. |
+| `lib/practice` | The exercises and how they are judged. |
+| `components/insert`, `studio`, `practice`, `gallery` | The screens. |
 
 ```bash
 npm test             # MONGO_TEST_URL=mongodb://... also tests the database
 npm run typecheck
 npm run build
+npx tsx scripts/recall.ts photo.jpg   # how many strong borders have a line
 ```
 
 Sources behind the method: Kang, Lee and Chui, *Coherent Line Drawing* (2007); Iarussi, Bousseau and Tsandilas, [*The Drawing Assistant*](https://hal.archives-ouvertes.fr/hal-00840853) (2013); Hennessey et al., [*How2Sketch*](https://arxiv.org/abs/1607.07980).

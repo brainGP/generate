@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useT } from "@/components/site/lang";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 type Insert = {
@@ -31,7 +32,7 @@ async function decode(file: Blob): Promise<HTMLCanvasElement> {
 
 /** Accepts pictures from anywhere on the site: file picker, camera, paste, or drop. */
 export function InsertProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter(), files = useRef<HTMLInputElement>(null), camera = useRef<HTMLInputElement>(null);
+  const t = useT(), router = useRouter(), files = useRef<HTMLInputElement>(null), camera = useRef<HTMLInputElement>(null);
   const [picture, setPicture] = useState<HTMLCanvasElement | null>(null);
   const [error, setError] = useState<string | null>(null), [over, setOver] = useState(false);
 
@@ -68,9 +69,9 @@ export function InsertProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx value={value}>
       {children}
-      <input ref={files} type="file" accept="image/*" hidden onChange={onChange} aria-label="Choose an image" />
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onChange} aria-label="Take a photo" />
-      {over && <div className="drop"><p className="large">Drop it to draw it</p></div>}
+      <input ref={files} type="file" accept="image/*" hidden onChange={onChange} aria-label={t("Choose an image")} />
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onChange} aria-label={t("Take a photo")} />
+      {over && <div className="drop"><p className="large">{t("Drop it to draw it")}</p></div>}
     </Ctx>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/site/lang";
 import type { Box, Geometry, StepId, Stroke } from "@/lib/engine/types";
 import type { Grade, Grip } from "@/lib/coach/pencil";
 import type { View } from "@/lib/engine/parts";
@@ -27,6 +28,7 @@ export function useRepaint(ref: React.RefObject<HTMLCanvasElement | null>, paint
 
 /** The drawing surface: guides below, pencil above, with a separate canvas for the live line. */
 export function Paper(p: Props) {
+  const t = useT();
   const { geometry: geo, step } = p, base = useRef<HTMLCanvasElement>(null), drawn = useRef<HTMLCanvasElement>(null), top = useRef<HTMLCanvasElement>(null);
   const live = useRef<number[] | null>(null), pen = useRef(0), id = useRef(-1), wiped = useRef(new Set<Ink>());
 
@@ -106,7 +108,7 @@ export function Paper(p: Props) {
     <>
       <canvas ref={base} aria-hidden="true" />
       <canvas ref={drawn} aria-hidden="true" />
-      <canvas ref={top} className="surface" role="img" aria-label="Paper. Draw here with a mouse, finger or stylus." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => { if (e.pointerId === id.current) drop(); }} />
+      <canvas ref={top} className="surface" role="img" aria-label={t("Paper. Draw here with a mouse, finger or stylus.")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => { if (e.pointerId === id.current) drop(); }} />
     </>
   );
 }
