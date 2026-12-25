@@ -23,7 +23,8 @@ export function useRepaint(ref: React.RefObject<HTMLCanvasElement | null>, paint
   const latest = useRef(paint);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { latest.current = paint; paint(); }, deps);
-  useEffect(() => { const ro = new ResizeObserver(() => latest.current()); ro.observe(ref.current!); return () => ro.disconnect(); }, [ref]);
+  // Leaving the page also counts as a size change, and by then the canvas is already gone.
+  useEffect(() => { const ro = new ResizeObserver(() => { if (ref.current) latest.current(); }); ro.observe(ref.current!); return () => ro.disconnect(); }, [ref]);
 }
 
 /** The drawing surface: guides below, pencil above, with a separate canvas for the live line. */
