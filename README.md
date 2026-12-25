@@ -1,0 +1,73 @@
+# Contour
+
+Insert any image and learn to draw exactly that image, step by step.
+
+There is no external AI service. The app finds the lines, shapes and shadows in the picture itself, on your own server and in the browser.
+
+## What it does
+
+- **Any picture.** Choose, drop, paste or photograph it. Rotate, mirror, brighten, frame one part, and choose how much detail to draw.
+- **Three ways to learn.** *Big to small* (shapes, outline, detail, shadow), *Square by square* (the grid method), or *Light and dark* (shadow shapes first). Each one teaches the same measured lines.
+- **Part by part.** Every step is split into small areas with directions measured from your picture: where to put the pencil, which way to go, how the line bends.
+- **The right pencil.** Each part says which grade to use (2H to 6B), how to hold it and how hard to press.
+- **Help that fades.** *Trace* the line, then use only its *Marks*, then just *Look*.
+- **Feedback.** Check compares your lines with the photo, shows what is missing, and the last page names what to practise.
+- **Gallery.** Lessons are private. Sharing is a choice, and shared pictures are checked first.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Without a database, lessons are kept in `.data/`.
+
+## Publish on Vercel
+
+1. Import this repository. The defaults are right.
+2. Add environment variables:
+
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `MONGODB_URI` or `DATABASE_URL` | yes | Your MongoDB address (`mongodb+srv://...`). Either name works. |
+| `ADMIN_KEY` | for the gallery | A long random value, at least 16 characters. You sign in with it at `/review` to approve shared pictures. Without it, nothing shared becomes public. |
+| `MONGODB_DB` | no | Database name, if it is not in the address. |
+
+3. In MongoDB Atlas, open **Network Access** and allow Vercel to connect. Vercel has no fixed addresses by default, so this usually means `0.0.0.0/0` with a strong password and a database user limited to this one database.
+
+Without a database the app still works on Vercel, but a lesson only lives in the open tab. Collections and indexes are created on first use. Daily limits per visitor can be changed, see `.env.example`.
+
+## Who can see a picture
+
+- Private by default. Only the browser that inserted it can open it.
+- To be shared, a picture must pass an automatic check for nudity and faces. If the check cannot run, the picture stays private.
+- Then a person approves it at `/review`. On Vercel this is always required.
+- Three visitor reports take a picture out of the gallery and back to `/review`.
+- Location and camera data are removed from every upload.
+
+Automatic checks make mistakes. That is why a person has the last word.
+
+## How it works
+
+| Folder | What is in it |
+| --- | --- |
+| `lib/engine` | Picture to lines: colour in Lab, flow-guided line drawing, joining, silhouettes, hatching, scoring. No dependencies, the same code runs on the server and in the browser preview. |
+| `lib/coach` | Lines to words: measured directions, pencil advice, the three methods. |
+| `lib/vision` | Small local models: main subject, faces, nudity. |
+| `lib/store` | MongoDB, or files for local work. |
+| `components/insert`, `studio`, `gallery` | The screens. |
+
+```bash
+npm test             # MONGO_TEST_URL=mongodb://... also tests the database
+npm run typecheck
+npm run build
+```
+
+Sources behind the method: Kang, Lee and Chui, *Coherent Line Drawing* (2007); Iarussi, Bousseau and Tsandilas, [*The Drawing Assistant*](https://hal.archives-ouvertes.fr/hal-00840853) (2013); Hennessey et al., [*How2Sketch*](https://arxiv.org/abs/1607.07980).
+
+## Credits
+
+Models in `models/`, with licences in `models/licenses/`: U²-Net small (Apache-2.0), BlazeFace (via @vladmandic/human, MIT), NSFWJS MobileNet (MIT). The example still lifes were rendered for this project by `scripts/render-samples.mjs`.
