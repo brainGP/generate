@@ -11,5 +11,5 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const quiet = (what: string) => (e: unknown) => { console.error(`[home] ${what}`, e); return []; };
   const [mine, shared, account] = await Promise.all([getOwner().then(listOwn).catch(quiet("own lessons")), listPublic().catch(quiet("public lessons")), accountState().catch((e) => { console.error("[home] account", e); return null; })]);
   const cards = { all: [...shared, ...sampleCards], yours: mine };
-  return <><Gallery tab={tab} cards={cards[tab]} counts={{ all: cards.all.length, yours: cards.yours.length }} keep={account && <Keep hasCode={account.code} days={keepDays()} lessons={mine.length} />} /><Footer /></>;
+  return <><Gallery tab={tab} hero={cards.all[0] ?? null} cards={cards[tab]} counts={{ all: cards.all.length, yours: cards.yours.length }} keep={account && <Keep hasCode={account.code} days={keepDays()} lessons={mine.length} />} /><Footer /></>;
 }

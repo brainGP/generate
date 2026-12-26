@@ -13,7 +13,7 @@ async function send(body: unknown): Promise<string | null> {
 export function SignIn() {
   const t = useT(), router = useRouter(), [error, setError] = useState<string | null>(null);
   return (
-    <main className="empty" style={{ paddingTop: 120 }}>
+    <main className="state">
       <h1 className="large">{t("Gallery review")}</h1>
       <form className="actions" onSubmit={async (e) => { e.preventDefault(); const bad = await send({ key: new FormData(e.currentTarget).get("key") }); if (bad) setError(bad); else router.refresh(); }}>
         <label className="vh" htmlFor="key">{t("Reviewer key")}</label>

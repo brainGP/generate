@@ -6,15 +6,18 @@ import type { LessonCard as Card } from "@/lib/view";
 
 const toPath = (s: number[]) => { let d = `M${s[0]} ${s[1]}`; for (let i = 2; i < s.length; i += 2) d += `L${s[i]} ${s[i + 1]}`; return d; };
 
-/** A photograph that redraws itself as its own line work on hover or focus; `lead` does it once on arrival. */
-export function LessonCard({ card, lead = false }: { card: Card; lead?: boolean }) {
+/** A photograph that redraws itself as its own line work on hover or focus; `lead` does it once on arrival, `loop` keeps doing it. */
+export function LessonCard({ card, lead = false, loop = false }: { card: Card; lead?: boolean; loop?: boolean }) {
   const t = useT(), [, level, minutes] = /^(?:(\w+), )?(\d+) min$/.exec(card.meta) ?? [], meta = minutes ? `${level ? `${t(level)}, ` : ""}${t("{n} min", { n: minutes })}` : card.meta;
   const [drawn, setDrawn] = useState(false), touched = useRef(false);
   useEffect(() => {
     if (!lead || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const on = setTimeout(() => !touched.current && setDrawn(true), 1100), off = setTimeout(() => !touched.current && setDrawn(false), 6200);
-    return () => { clearTimeout(on); clearTimeout(off); };
-  }, [lead]);
+    // Drawn for a few seconds, then the photo again. A pointer on the card takes over and stops the loop.
+    let wait = 0;
+    const draw = (v: boolean, after: number) => { wait = window.setTimeout(() => { if (touched.current) return; setDrawn(v); if (v) draw(false, 5100); else if (loop) draw(true, 2600); }, after); };
+    draw(true, 1100);
+    return () => clearTimeout(wait);
+  }, [lead, loop]);
   const show = (v: boolean) => (e: React.PointerEvent | React.FocusEvent) => {
     if ("pointerType" in e && e.pointerType !== "mouse") return;
     touched.current = true; setDrawn(v);
