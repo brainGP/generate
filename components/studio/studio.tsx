@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/site/lang";
 import { Choice } from "@/components/site/choice";
+import { Icon } from "@/components/site/icon";
 import { speak } from "@/lib/coach/basic";
 import { copyFor, METHODS } from "@/lib/coach/method";
 import { guidePart } from "@/lib/coach/part";
@@ -26,9 +27,15 @@ export function Studio({ lesson }: { lesson: LessonView }) {
   // Changing screens starts at the top and tells screen readers where they are. A first page load does not move focus.
   useEffect(() => { if (moved) arrive(); }, [moved, method]);
   useEffect(() => { const m = loadMethod(id); setMethod(m && METHOD_IDS.includes(m) ? m : null); setReady(true); }, [id]);
-  if (!ready) return <main className="methods" aria-busy="true" />;
+  if (!ready) return <StudioSkeleton />;
   if (!method) return <MethodPicker geometry={geometry} suggested={suggest(geometry)} onPick={(m) => { saveMethod(id, m); setMethod(m); setMoved(true); }} />;
   return <Desk key={`${id}:${method}`} lesson={lesson} method={method} onMethod={() => { setMethod(null); setMoved(true); }} />;
+}
+
+/** Holds the shape of the desk while the lesson opens, so nothing jumps. */
+export function StudioSkeleton() {
+  const t = useT();
+  return <main className="studio-skeleton" aria-busy="true" aria-label={t("Opening the lesson")}><div><div className="skeleton" /><div className="skeleton" /></div><div className="skeleton" /></main>;
 }
 
 /** Moves to the top and puts focus on the heading of a screen that has just replaced another. */
@@ -149,13 +156,13 @@ function Desk({ lesson, method, onMethod }: { lesson: LessonView; method: Method
           <div className="pane-tools">
             <PaneSwitch pane={pane} set={setPane} />
             <div className="track over" role="group" aria-label={t("Photo view")}>
-              <button onClick={play}>{t("Replay")}</button>
-              <button aria-pressed={showGuide} onClick={() => setGuide(!showGuide)}>{t("Guide")}</button>
-              <button aria-pressed={showGrid} onClick={() => setGrid(!showGrid)}>{t("Grid")}</button>
-              <button aria-pressed={zoomed} onClick={() => setZoom(!zoomed)}>{t("Zoom")}</button>
-              <button aria-pressed={show === "tones"} title={t("See the photo as five flat greys")} onClick={() => setShow(show === "tones" ? "photo" : "tones")}>{t("Tones")}</button>
-              <button aria-pressed={show === "result"} title={t("See the finished drawing")} onClick={() => setShow(show === "result" ? "photo" : "result")}>{t("Result")}</button>
-              <button aria-pressed={touring} onClick={() => setTouring(!touring)}>{t("How it works")}</button>
+              <button onClick={play}><Icon name="replay" size={16} />{t("Replay")}</button>
+              <button aria-pressed={showGuide} onClick={() => setGuide(!showGuide)} title="G"><Icon name="eye" size={16} />{t("Guide")}</button>
+              <button aria-pressed={showGrid} onClick={() => setGrid(!showGrid)}><Icon name="grid" size={16} />{t("Grid")}</button>
+              <button aria-pressed={zoomed} onClick={() => setZoom(!zoomed)} title="Z"><Icon name="zoom" size={16} />{t("Zoom")}</button>
+              <button aria-pressed={show === "tones"} title={t("See the photo as five flat greys")} onClick={() => setShow(show === "tones" ? "photo" : "tones")}><Icon name="tone" size={16} />{t("Tones")}</button>
+              <button aria-pressed={show === "result"} title={t("See the finished drawing")} onClick={() => setShow(show === "result" ? "photo" : "result")}><Icon name="image" size={16} />{t("Result")}</button>
+              <button aria-pressed={touring} onClick={() => setTouring(!touring)}><Icon name="help" size={16} />{t("How it works")}</button>
             </div>
           </div>
           <div className="sheet" style={sheet}>
@@ -163,18 +170,18 @@ function Desk({ lesson, method, onMethod }: { lesson: LessonView; method: Method
             <img src={lesson.image} alt={coaching.title} style={{ inset: "auto", width: `${view.z * 100}%`, height: `${(geo.height / tall) * 100}%`, left: `${(-view.x / geo.width) * view.z * 100}%`, top: `${(-view.y / tall) * 100}%` }} />
             <Overlay geometry={geo} now={now} cell={cell} start={plan.start} view={view} show={show} image={lesson.image} progress={progress} showGuide={showGuide} showGrid={showGrid} />
           </div>
-          {notice && <div className="toast" role="status" style={{ gridTemplateColumns: "1fr auto" }}><span>{notice}</span><button onClick={() => setNotice(null)}>{t("Close")}</button></div>}
+          {notice && <div className="toast" role="status" style={{ gridTemplateColumns: "1fr auto" }}><span>{notice}</span><button onClick={() => setNotice(null)} aria-label={t("Close")} title={t("Close")}><Icon name="close" size={16} /></button></div>}
         </section>
         <section className="pane paper" data-tour="paper" data-shown={pane === "paper"} style={ratio} aria-label={t("Your paper")}>
           <div className="pane-tools">
             <PaneSwitch pane={pane} set={setPane} />
             <div className="track over" role="group" aria-label={t("Drawing tools")}>
               <select aria-label={t("Pencil grade")} value={grade} onChange={(e) => { setOwn({ ...own, grade: e.target.value as Grade }); setErasing(false); }}>{GRADES.map((v) => <option key={v}>{v}</option>)}</select>
-              <button aria-pressed={!erasing && grip === "point"} title={t("Draw with the point")} onClick={() => { setOwn({ ...own, grip: "point" }); setErasing(false); }}>{t("Point")}</button>
-              <button aria-pressed={!erasing && grip === "side"} title={t("Shade with the side")} onClick={() => { setOwn({ ...own, grip: "side" }); setErasing(false); }}>{t("Side")}</button>
-              <button aria-pressed={erasing} onClick={() => setErasing(true)}>{t("Eraser")}</button>
-              <button onClick={undo} disabled={!past.length}>{t("Undo")}</button>
-              <button onClick={() => { remember(); change((l) => l.filter((i) => i.step !== step)); }} disabled={!drew} aria-label={t("Clear this step")}>{t("Clear")}</button>
+              <button aria-pressed={!erasing && grip === "point"} title={t("Draw with the point")} onClick={() => { setOwn({ ...own, grip: "point" }); setErasing(false); }}><Icon name="pencil" size={16} />{t("Point")}</button>
+              <button aria-pressed={!erasing && grip === "side"} title={t("Shade with the side")} onClick={() => { setOwn({ ...own, grip: "side" }); setErasing(false); }}><Icon name="tone" size={16} />{t("Side")}</button>
+              <button aria-pressed={erasing} onClick={() => setErasing(true)} title="E"><Icon name="eraser" size={16} />{t("Eraser")}</button>
+              <button onClick={undo} disabled={!past.length} title="Ctrl Z"><Icon name="undo" size={16} />{t("Undo")}</button>
+              <button onClick={() => { remember(); change((l) => l.filter((i) => i.step !== step)); }} disabled={!drew} aria-label={t("Clear this step")}><Icon name="trash" size={16} />{t("Clear")}</button>
             </div>
             <Choice className="track over" tour="help" label={t("Help on the paper")} value={help} options={HELP.map((h) => ({ id: h.id, name: t(h.name), title: t(h.title) }))} onChange={setHelp} />
           </div>
@@ -182,7 +189,7 @@ function Desk({ lesson, method, onMethod }: { lesson: LessonView; method: Method
             <Paper busy={busy} geometry={geo} step={step} grade={grade} grip={grip} before={before} whole={whole} cell={cell} now={now} view={view} ink={state.ink} progress={progress} help={help} start={plan.start} showGrid={showGrid}
               missed={result?.missed ?? []} tool={erasing ? "eraser" : "pencil"} onInk={(i) => { remember(); change((l) => [...l, i]); }} onErase={(hits) => { if (hits.size) remember(); change((l) => l.filter((i) => !hits.has(i))); }} />
           </div>
-          {result && <div className="toast" role="status"><b className="large" style={{ fontWeight: 500 }}>{result.score}</b><span>{result.message}</span></div>}
+          {result && <div className="toast" role="status"><b>{result.score}</b><span>{result.message}</span></div>}
         </section>
       </div>
       <div className="desk">
@@ -190,7 +197,7 @@ function Desk({ lesson, method, onMethod }: { lesson: LessonView; method: Method
           {stages.map((s, i) => (
             <li key={s.step} style={{ display: "contents" }}>
               <button onClick={() => go(i)} aria-current={i === n ? "step" : undefined} data-done={state.scores[s.step] !== undefined} aria-label={t("Step {n}, {name}", { n: i + 1, name: t(s.name) })}>
-                <b>{t(s.name)}</b><span>{state.scores[s.step] ?? ""}</span>
+                <i aria-hidden="true">{state.scores[s.step] !== undefined && i !== n ? <Icon name="check" size={13} /> : i + 1}</i><b>{t(s.name)}</b><span>{state.scores[s.step] ?? ""}</span>
               </button>
             </li>
           ))}
@@ -203,13 +210,13 @@ function Desk({ lesson, method, onMethod }: { lesson: LessonView; method: Method
         </div>
         <div className="lead" data-tour="lead">
           <b className="large">{advice.grade}</b>
-          <p className="read">{advice.grip === "side" && `${t("Side of the lead.")} `}{t(advice.how)}</p>
+          <p className="read"><small>{t("Pencil")}</small>{advice.grip === "side" && `${t("Side of the lead.")} `}{t(advice.how)}</p>
         </div>
         <div className="go">
-          <button className="plain" onClick={onMethod} title={t("Now: {name}", { name: t(METHODS[method].name) })}>{t("Method")}</button>
-          <button className="plain" onClick={back} disabled={!state.step && !at}>{t("Back")}</button>
-          <button className="plain" data-tour="check" onClick={check}>{t("Check")}</button>
-          <button className="solid" onClick={next}>{more ? (current.label ? t("Next square") : t("Next part")) : n === last - 1 ? t("Finish") : t("Next step")}</button>
+          <button className="plain" onClick={onMethod} title={t("Now: {name}", { name: t(METHODS[method].name) })}><Icon name="method" size={16} />{t("Method")}</button>
+          <button className="plain" onClick={back} disabled={!state.step && !at} title="←"><Icon name="back" size={16} />{t("Back")}</button>
+          <button className="plain" data-tour="check" onClick={check}><Icon name="target" size={16} />{t("Check")}</button>
+          <button className="solid" onClick={next} title="→">{more ? (current.label ? t("Next square") : t("Next part")) : n === last - 1 ? t("Finish") : t("Next step")}<Icon name={n === last - 1 && !more ? "check" : "next"} size={16} /></button>
         </div>
       </div>
       {touring && <Tour onPane={setPane} onEnd={endTour} />}

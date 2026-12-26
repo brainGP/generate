@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
@@ -71,7 +72,7 @@ export function InsertProvider({ children }: { children: React.ReactNode }) {
       {children}
       <input ref={files} type="file" accept="image/*" hidden onChange={onChange} aria-label={t("Choose an image")} />
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onChange} aria-label={t("Take a photo")} />
-      {over && <div className="drop"><p className="large">{t("Drop it to draw it")}</p></div>}
+      {over && <div className="drop"><Icon name="upload" size={40} /><p className="large">{t("Drop it to draw it")}</p></div>}
     </Ctx>
   );
 }

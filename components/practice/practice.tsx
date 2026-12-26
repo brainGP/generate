@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Choice } from "@/components/site/choice";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { begin, guide, inkStrokes } from "@/components/studio/paint";
 import { Paper, useRepaint, type Help } from "@/components/studio/paper";
@@ -26,8 +27,8 @@ export function Practice({ wanted }: { wanted: StepId | null }) {
       <h1 className="vh" tabIndex={-1}>{t("Practice")}</h1>
       <Board key={id} id={id} log={log[id] ?? []} weak={weak === id} onScore={(n) => setLog(addToLog(id, n))}>
         <nav className="steps scroll" aria-label={t("Exercises")}>
-          {DRILL_IDS.map((d) => (
-            <button key={d} onClick={() => setId(d)} aria-current={d === id ? "step" : undefined} data-done={!!log[d]?.length}><b>{t(DRILLS[d].name)}</b><span>{log[d]?.length ? Math.max(...log[d]) : ""}</span></button>
+          {DRILL_IDS.map((d, i) => (
+            <button key={d} onClick={() => setId(d)} aria-current={d === id ? "step" : undefined} data-done={!!log[d]?.length}><i aria-hidden="true">{i + 1}</i><b>{t(DRILLS[d].name)}</b><span>{log[d]?.length ? Math.max(...log[d]) : ""}</span></button>
           ))}
         </nav>
       </Board>
@@ -75,11 +76,11 @@ function Board({ id, log, weak, onScore, children }: { id: StepId; log: number[]
             <PaneSwitch pane={pane} set={setPane} first={t("Example")} />
             <div className="track over" role="group" aria-label={t("Drawing tools")}>
               <select aria-label={t("Pencil grade")} value={grade} onChange={(e) => { setGrade(e.target.value as Grade); setErasing(false); }}>{GRADES.map((g) => <option key={g}>{g}</option>)}</select>
-              <button aria-pressed={!erasing && grip === "point"} onClick={() => { setGrip("point"); setErasing(false); }}>{t("Point")}</button>
-              <button aria-pressed={!erasing && grip === "side"} onClick={() => { setGrip("side"); setErasing(false); }}>{t("Side")}</button>
-              <button aria-pressed={erasing} onClick={() => setErasing(true)}>{t("Eraser")}</button>
-              <button onClick={undo} disabled={!past.length}>{t("Undo")}</button>
-              <button onClick={() => change(() => [])} disabled={!ink.length}>{t("Clear")}</button>
+              <button aria-pressed={!erasing && grip === "point"} onClick={() => { setGrip("point"); setErasing(false); }}><Icon name="pencil" size={16} />{t("Point")}</button>
+              <button aria-pressed={!erasing && grip === "side"} onClick={() => { setGrip("side"); setErasing(false); }}><Icon name="tone" size={16} />{t("Side")}</button>
+              <button aria-pressed={erasing} onClick={() => setErasing(true)}><Icon name="eraser" size={16} />{t("Eraser")}</button>
+              <button onClick={undo} disabled={!past.length}><Icon name="undo" size={16} />{t("Undo")}</button>
+              <button onClick={() => change(() => [])} disabled={!ink.length}><Icon name="trash" size={16} />{t("Clear")}</button>
             </div>
             {!tonal && <Choice className="track over" label={t("Help on the paper")} value={help} options={HELP.map((h) => ({ id: h.id, name: t(h.name), title: t(h.title) }))} onChange={setHelp} />}
           </div>
@@ -87,7 +88,7 @@ function Board({ id, log, weak, onScore, children }: { id: StepId; log: number[]
             <Paper busy={busy} geometry={geo} step={id} grade={grade} grip={grip} before={[]} whole={work.strokes} cell={null} now={work.strokes} view={WHOLE} ink={ink} progress={1} help={help} start={null} showGrid={false}
               missed={result?.missed ?? []} tool={erasing ? "eraser" : "pencil"} onInk={(i) => change((l) => [...l, i])} onErase={(hits) => { if (hits.size) change((l) => l.filter((i) => !hits.has(i))); }} />
           </div>
-          {result && <div className="toast" role="status"><b className="large" style={{ fontWeight: 500 }}>{result.score}</b><span>{result.message}{result.score >= 85 && !tonal && less && ` ${t("Next time try it with {help}.", { help: t(less) })}`}</span></div>}
+          {result && <div className="toast" role="status"><b>{result.score}</b><span>{result.message}{result.score >= 85 && !tonal && less && ` ${t("Next time try it with {help}.", { help: t(less) })}`}</span></div>}
         </section>
       </div>
       <div className="desk">
@@ -102,8 +103,8 @@ function Board({ id, log, weak, onScore, children }: { id: StepId; log: number[]
           <p className="read">{best === null ? t("Two minutes a day is enough. Check it, then do another.") : t("Best {best}. Your last tries: {list}.", { best, list: log.slice(-5).join(", ") })}</p>
         </div>
         <div className="go">
-          <button className="plain" onClick={again}>{t("New one")}</button>
-          <button className="solid" onClick={check}>{t("Check")}</button>
+          <button className="plain" onClick={again}><Icon name="replay" size={16} />{t("New one")}</button>
+          <button className="solid" onClick={check}><Icon name="target" size={16} />{t("Check")}</button>
         </div>
       </div>
     </>

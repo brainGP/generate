@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useInsert } from "@/components/insert/provider";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { DRILLS } from "@/lib/practice/drills";
 import { critique } from "@/lib/engine/score";
@@ -58,7 +59,10 @@ export function Finished({ lesson, coaching, progress, stages, onStep, onRestart
       </div>
       <div className="review">
         <div>
-          <h1 className="large" tabIndex={-1}>{mean === null ? t("You reached the end") : t("{n} out of 100", { n: mean })}</h1>
+          <div className="score-head">
+            {mean !== null && <Ring value={mean} />}
+            <h1 className="large" tabIndex={-1}>{mean === null ? t("You reached the end") : t("{n} out of 100", { n: mean })}</h1>
+          </div>
           {scored.length ? (
             <ul className="scores">{steps.map((s) => <li key={s}><span>{names[s]}</span><span className="bar"><i style={{ width: `${progress.scores[s] ?? 0}%` }} /></span><span>{progress.scores[s] ?? "–"}</span></li>)}</ul>
           ) : <p className="read">{t("Use Check during a step to see how close your lines are to the photo. If you worked on real paper, hold it beside the screen and compare the frame first.")}</p>}
@@ -70,25 +74,38 @@ export function Finished({ lesson, coaching, progress, stages, onStep, onRestart
               <ul className="fixes">{remarks.map((r) => <li key={r.title}><h2>{r.title}</h2><p className="read">{r.how}</p></li>)}</ul>
               <div className="fixes"><div><h2>{t("Exercise: {name}", { name: t(DRILLS[weak].name) })}</h2><p className="read">{t(DRILLS[weak].how)}</p></div></div>
               <p className="read">{mean! >= 75 ? t("You are ready for less help. Draw it again and choose Marks or Look above the paper.") : t("Draw it again with Trace, one part at a time, before you take the help away.")}</p>
-              <div className="actions"><Link className="solid" href={`/practice?on=${weak}`}>{t("Practise this now")}</Link><button className="plain" onClick={() => onStep(steps.indexOf(weak))}>{t("Go back to this step")}</button></div>
+              <div className="actions"><Link className="solid" href={`/practice?on=${weak}`}><Icon name="pencil" size={16} />{t("Practise this now")}</Link><button className="plain" onClick={() => onStep(steps.indexOf(weak))}><Icon name="back" size={16} />{t("Go back to this step")}</button></div>
             </>
           ) : <p className="large">{t("Draw it once more with Marks instead of Trace, then with Look. That is when it starts to stick.")}</p>}
           {message && <p className="alert" role="status">{message}</p>}
+          <div className="toolbox">
           <div className="actions">
-            {drew && url && <a className="plain" href={url} download={`${coaching.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-drawing.png`}>{t("Download drawing")}</a>}
-            <button className="plain" onClick={onRestart}>{t("Start again")}</button>
-            <button className="plain" onClick={onMethod}>{t("Try another method")}</button>
-            <button className="plain" onClick={() => pick()}>{t("Insert another image")}</button>
+            {drew && url && <a className="plain" href={url} download={`${coaching.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-drawing.png`}><Icon name="download" size={16} />{t("Download drawing")}</a>}
+            <button className="plain" onClick={onRestart}><Icon name="replay" size={16} />{t("Start again")}</button>
+            <button className="plain" onClick={onMethod}><Icon name="method" size={16} />{t("Try another method")}</button>
+            <button className="plain" onClick={() => pick()}><Icon name="upload" size={16} />{t("Insert another image")}</button>
           </div>
           {(access === "private" || access === "public" || access === "waiting") && (
             <div className="actions">
-              <button className="plain" onClick={share} disabled={!!busy}>{busy === "share" ? t("Sharing…") : shared ? t("Make it private") : t("Share in the public gallery")}</button>
-              <button className="plain" onClick={remove} onBlur={() => setSure(false)} disabled={!!busy}>{sure ? t("Delete for good?") : t("Delete lesson")}</button>
+              <button className="plain" onClick={share} disabled={!!busy}><Icon name={shared ? "lock" : "share"} size={16} />{busy === "share" ? t("Sharing…") : shared ? t("Make it private") : t("Share in the public gallery")}</button>
+              <button className="plain" data-danger={sure} onClick={remove} onBlur={() => setSure(false)} disabled={!!busy}><Icon name="trash" size={16} />{sure ? t("Delete for good?") : t("Delete lesson")}</button>
             </div>
           )}
           {access === "guest" && <div className="actions"><button className="plain" disabled={!!busy} onClick={async () => { if (await call("report", "/report", { method: "POST" })) setMessage(t("Thank you. The picture has been reported.")); }}>{t("Report this picture")}</button></div>}
+          </div>
         </div>
       </div>
     </main>
+  );
+}
+
+/** The overall score as a ring that fills to it. */
+function Ring({ value }: { value: number }) {
+  const r = 32, len = 2 * Math.PI * r;
+  return (
+    <span className="ring" aria-hidden="true">
+      <svg viewBox="0 0 76 76"><circle cx="38" cy="38" r={r} /><circle cx="38" cy="38" r={r} strokeDasharray={len} strokeDashoffset={len * (1 - Math.min(100, Math.max(0, value)) / 100)} /></svg>
+      <span>{value}</span>
+    </span>
   );
 }
