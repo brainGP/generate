@@ -72,4 +72,7 @@ export interface Store {
 
   /** Adds one to a daily counter and returns the new value. */
   hit(key: string, day: string): Promise<number>;
+
+  /** Throws when the store cannot be reached. Used by the health check. */
+  ping(): Promise<void>;
 }

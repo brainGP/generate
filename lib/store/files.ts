@@ -73,5 +73,6 @@ export class FileStore implements Store {
   async drawing(lessonId: string, method: string) {
     try { const d = JSON.parse(await readFile(this.file(lessonId, `${method}.draw`), "utf8")); return { data: Buffer.from(d.data, "base64"), at: d.at as number }; } catch { return null; }
   }
+  async ping() { await readdir(/* turbopackIgnore: true */ this.dir); }
   async hit(key: string, day: string) { const k = `${day}:${key}`, n = (this.usage.get(k) ?? 0) + 1; this.usage.set(k, n); return n; }
 }

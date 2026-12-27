@@ -277,6 +277,7 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .state { min-height: 100dvh; padding: calc(var(--nav-h) + 40px) var(--pad) 40px; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; }
 .state > span:first-child { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-sm); margin-bottom: 6px; }
 .state .read { color: var(--ink-2); }
+.state .error-code { font-size: var(--fs-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; user-select: all; }
 
 /* --------------------------------------------------------------------------
    Footer
@@ -290,6 +291,18 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .footer-low { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; font-size: 14px; color: var(--ink-2); }
 .footer svg { width: 100%; height: auto; }
 @media (max-width: 720px) { .footer-top > :nth-child(n) { grid-column: 1 / -1; } .footer-low { flex-direction: column; } }
+
+/* Privacy and other reading pages */
+.legal { max-width: 760px; width: 100%; margin: 0 auto; padding: calc(var(--nav-h) + clamp(28px, 6vw, 72px)) var(--pad) clamp(20px, 4vw, 40px); display: grid; gap: 22px; }
+.legal .display { font-size: clamp(40px, 5vw + 12px, 72px); }
+.legal section { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.legal h2 { font-size: var(--fs-lg); letter-spacing: -0.02em; }
+.legal p, .legal li { line-height: 1.6; max-width: 66ch; color: var(--ink-2); text-wrap: pretty; }
+.legal ul { display: grid; gap: 8px; }
+.legal li { position: relative; padding-left: 18px; }
+.legal li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.legal a:not(.plain) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.footer-low a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* --------------------------------------------------------------------------
    Insert

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Keep } from "@/components/account/keep";
 import { Gallery, type Tab } from "@/components/gallery/gallery";
 import { Footer } from "@/components/site/footer";
@@ -5,6 +6,9 @@ import { getOwner } from "@/lib/guard";
 import { accountState } from "@/lib/account";
 import { keepDays, listOwn, listPublic } from "@/lib/lessons";
 import { sampleCards } from "@/lib/samples";
+
+// "?view=yours" is the same page with a different tab, so search engines get one address.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const view = (await searchParams).view, tab: Tab = view === "yours" ? "yours" : "all";
