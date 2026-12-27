@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { METHODS } from "@/lib/coach/method";
 import { METHOD_IDS, gridLines, stageParts, STAGES, type MethodId } from "@/lib/engine/method";
@@ -12,14 +13,18 @@ export function MethodPicker({ geometry, suggested, onPick }: { geometry: Geomet
   const t = useT();
   return (
     <main className="methods">
-      <h1 className="large" tabIndex={-1}>{t("How do you want to learn it?")}</h1>
+      <header>
+        <h1 tabIndex={-1}>{t("How do you want to learn it?")}</h1>
+        <p className="read quiet">{t("Each way is shown on your own picture. You can switch at any time.")}</p>
+      </header>
       <div className="method-row">
         {METHOD_IDS.map((m) => (
-          <button key={m} className="method" onClick={() => onPick(m)} style={{ "--r": geometry.width / geometry.height } as React.CSSProperties}>
+          <button key={m} className="method" data-suggested={m === suggested} onClick={() => onPick(m)} style={{ "--r": geometry.width / geometry.height } as React.CSSProperties}>
             <span className="method-view"><Halfway geometry={geometry} method={m} />{m === suggested && <span className="label"><b>{t("Suggested for this picture")}</b></span>}</span>
             <span className="large">{t(METHODS[m].name)}</span>
             <span className="read">{t(METHODS[m].line)}</span>
             <span className="read quiet">{t(METHODS[m].best)}</span>
+            <span className="method-go">{t("Start with this")}<Icon name="next" size={16} /></span>
           </button>
         ))}
       </div>

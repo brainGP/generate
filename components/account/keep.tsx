@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { pushAll } from "@/components/studio/sync";
 
@@ -34,6 +35,7 @@ export function Keep({ hasCode, days, lessons }: { hasCode: boolean; days: numbe
   return (
     <section className="keep" aria-label={t("Keep your lessons")}>
       <div>
+        <span><Icon name={kept ? "check" : "lock"} size={22} /></span>
         <h2 className="large">{kept ? t("Your lessons are kept") : t("Keep your lessons")}</h2>
       </div>
       <div>
@@ -41,7 +43,7 @@ export function Keep({ hasCode, days, lessons }: { hasCode: boolean; days: numbe
           <>
             <p className="read">{t("This is your private code. Write it down now, because it is shown only once. Anyone who has it can open your lessons.")}</p>
             <p className="code" translate="no">{code}</p>
-            <div className="actions"><button className="solid" onClick={async () => { try { await navigator.clipboard.writeText(code); setCopied(true); } catch { setError(t("Copying is blocked here. Write the code down instead.")); } }}>{copied ? t("Code copied") : t("Copy the code")}</button></div>
+            <div className="actions"><button className="solid" onClick={async () => { try { await navigator.clipboard.writeText(code); setCopied(true); } catch { setError(t("Copying is blocked here. Write the code down instead.")); } }}><Icon name={copied ? "check" : "copy"} />{copied ? t("Code copied") : t("Copy the code")}</button></div>
           </>
         ) : (
           <p className="read">{kept ? t("Enter your code on another device to open the same lessons and drawings there.") : t("Lessons belong to this browser. Make a private code to open them on other devices too. No email and no password.")}</p>

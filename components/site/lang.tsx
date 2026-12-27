@@ -15,5 +15,5 @@ export function LangProvider({ lang, words, children }: { lang: Lang; words: Wor
 export function LangSwitch() {
   const { lang } = useContext(Ctx), router = useRouter(), other = lang === "en" ? "mn" : "en";
   const change = () => { document.cookie = `${LANG_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
-  return <button onClick={change} lang={other} data-quiet="true">{other === "mn" ? "Монгол" : "English"}</button>;
+  return <button className="lang" onClick={change} lang={other}>{other === "mn" ? "Монгол" : "English"}</button>;
 }

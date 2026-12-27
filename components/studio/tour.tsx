@@ -40,7 +40,7 @@ export function Tour({ onPane, onEnd }: { onPane: (p: "photo" | "paper") => void
       {spot && <div className="tour-ring" aria-hidden="true" style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }} />}
       <div ref={card} className="tour" role="dialog" aria-label={t("How it works")} style={style} data-ready={!!spot}>
         <div aria-live="polite"><h2>{t(stop.title)}</h2><p className="read">{t(stop.text)}</p></div>
-        <div className="actions"><span>{t("{n} of {all}", { n: i + 1, all: STOPS.length })}</span>
+        <div className="actions"><span role="img" aria-label={t("{n} of {all}", { n: i + 1, all: STOPS.length })}>{STOPS.map((_, k) => <i key={k} data-on={k === i} />)}</span>
           {!last && <button className="plain" onClick={end}>{t("Skip")}</button>}
           <button className="solid" onClick={() => (last ? end() : setI(i + 1))}>{last ? t("Start drawing") : t("Next")}</button>
         </div>
