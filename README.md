@@ -51,7 +51,7 @@ Without a database the app still works on Vercel, but a lesson only lives in the
 
 ## Before going live
 
-- **Checks on every change.** `.github/workflows/ci.yml` runs the typecheck, the tests and a production build on every pull request and on `main`. In GitHub, *Settings, Branches*, you can require it to pass before merging.
+- **Checks on every change.** `.github/workflows/ci.yml` runs the typecheck, the tests and a production build on every pushed branch. In GitHub, *Settings, Branches*, you can require it to pass before merging.
 - **Settings check.** When the server starts it writes a `[config]` warning to the logs for each missing or weak setting (no database, no `ADMIN_KEY`, no `RATE_SALT`, a limit that is not a number). Look for them in Vercel under *Logs*.
 - **Errors.** Every server error is logged as one line of JSON with a `digest`. The same code is shown to the visitor on the error page, so a report can be matched to its log line.
 - **Health check.** `GET /api/health` answers 200 when lessons can be saved and 503 when the database cannot be reached. Point an uptime monitor at it.
