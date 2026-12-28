@@ -39,7 +39,8 @@ export function Helper() {
   const ask = (q: string) => {
     const clean = q.trim().slice(0, 300);
     if (!clean || !engine) return;
-    setSaid((s) => [...s, { from: "you", text: clean }, { from: "helper", reply: engine.reply(clean) }].slice(-30));
+    const next: Said[] = [{ from: "you", text: clean }, { from: "helper", reply: engine.reply(clean) }];
+    setSaid((s) => [...s, ...next].slice(-30));
     setText("");
   };
   const chips = (entries: Entry[]) => entries.length > 0 && (
