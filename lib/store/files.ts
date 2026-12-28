@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import type { CardRow, Decision, Store, StoredLesson } from "./types";
 
-const toCard = ({ id, title, meta, width, height, preview, createdAt, expiresAt }: StoredLesson): CardRow => ({ id, title, meta, width, height, preview, createdAt, expiresAt });
+const toCard = ({ id, title, meta, width, height, preview, createdAt, expiresAt, example }: StoredLesson): CardRow => ({ id, title, meta, width, height, preview, createdAt, expiresAt, example });
 
 /** Keeps everything in a local folder so the project runs without a database. For development only: dates are stored, but nothing is ever deleted by itself. */
 export class FileStore implements Store {
@@ -73,5 +73,6 @@ export class FileStore implements Store {
   async drawing(lessonId: string, method: string) {
     try { const d = JSON.parse(await readFile(this.file(lessonId, `${method}.draw`), "utf8")); return { data: Buffer.from(d.data, "base64"), at: d.at as number }; } catch { return null; }
   }
+  async ping() { await readdir(/* turbopackIgnore: true */ this.dir); }
   async hit(key: string, day: string) { const k = `${day}:${key}`, n = (this.usage.get(k) ?? 0) + 1; this.usage.set(k, n); return n; }
 }

@@ -1,5 +1,6 @@
 "use client";
 import { Choice } from "@/components/site/choice";
+import { Icon } from "@/components/site/icon";
 import { useT } from "@/components/site/lang";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -90,10 +91,12 @@ export function InsertPage() {
   if (!picture) return (
     <main className="insert">
       <div className="pick">
-        <h1 className="large">{t("Insert an image")}</h1>
+        <span><Icon name="upload" size={32} /></span>
+        <h1>{t("Insert an image")}</h1>
         <p className="read">{t("Drop it here, paste it, or choose a file. Any photo works. You will draw it part by part.")}</p>
-        {openError && <p className="alert" role="alert">{t(openError)}</p>}
-        <div><button className="solid" onClick={() => pick()}>{t("Choose a file")}</button><button className="plain" onClick={() => pick(true)}>{t("Take a photo")}</button></div>
+        {openError && <p className="alert" role="alert"><Icon name="info" />{t(openError)}</p>}
+        <div><button className="solid big" onClick={() => pick()}><Icon name="image" />{t("Choose a file")}</button><button className="plain big" onClick={() => pick(true)}><Icon name="camera" />{t("Take a photo")}</button></div>
+        <p className="quiet">{t("JPEG, PNG or WebP, up to 40 MB.")}</p>
       </div>
     </main>
   );
@@ -141,42 +144,42 @@ export function InsertPage() {
       <div className="stage">
         <div className="stage-tools">
           <div className="track over" role="group" aria-label={t("View")}>
-            <button aria-pressed={view === "photo"} onClick={() => setView("photo")}>{t("Photo")}</button>
-            <button aria-pressed={view === "lines"} onClick={() => setView("lines")} disabled={!lines}>{t("Lines")}</button>
+            <button aria-pressed={view === "photo"} onClick={() => setView("photo")}><Icon name="image" size={16} />{t("Photo")}</button>
+            <button aria-pressed={view === "lines"} onClick={() => setView("lines")} disabled={!lines}><Icon name="pencil" size={16} />{t("Lines")}</button>
           </div>
           <div className="track over" role="group" aria-label={t("Adjust")}>
-            <button onClick={rotate} disabled={!!busy}>{t("Rotate")}</button>
-            <button onClick={mirror} disabled={!!busy}>{t("Mirror")}</button>
-            <button onClick={brighten} disabled={!!busy}>{t("Brighten")}</button>
+            <button onClick={rotate} disabled={!!busy}><Icon name="rotate" size={16} />{t("Rotate")}</button>
+            <button onClick={mirror} disabled={!!busy}><Icon name="mirror" size={16} />{t("Mirror")}</button>
+            <button onClick={brighten} disabled={!!busy}><Icon name="sun" size={16} />{t("Brighten")}</button>
           </div>
         </div>
         <Framer picture={picture} frame={frame} onFrame={setFrame} lines={view === "lines" ? lines : null} locked={!!busy} />
-        {busy && <div className="busy"><p className="alert" role="status">{busy}…</p></div>}
+        {busy && <div className="busy"><p className="alert" role="status"><span className="spinner" aria-hidden="true" />{busy}…</p></div>}
       </div>
       <div className="side">
         <section>
-          <h1 className="large">{t("What do you want to draw?")}</h1>
+          <h1 className="large"><span className="step-no" aria-hidden="true">1</span>{t("What do you want to draw?")}</h1>
           <p className="read">{frame ? t("Only what is inside the frame will be drawn.") : t("Drag on the picture to frame just one part of it.")}</p>
           <Choice className="track wide" label={t("What to draw")} value={scope} options={[{ id: "auto", name: frame ? t("Everything in the frame") : t("Whole picture") }, { id: "subject", name: t("Main subject") }]} onChange={setScope} />
-          {frame && <button className="plain" onClick={() => setFrame(null)}>{t("Remove the frame")}</button>}
+          {frame && <button className="plain" onClick={() => setFrame(null)}><Icon name="close" size={16} />{t("Remove the frame")}</button>}
         </section>
         <section>
-          <h2>{t("How much detail?")}</h2>
+          <h2><span className="step-no" aria-hidden="true">2</span>{t("How much detail?")}</h2>
           <Choice className="track wide" label={t("Detail")} value={detail} options={LEVELS.map((l) => ({ id: l.id, name: t(l.name) }))} onChange={setDetail} />
           <p className="read">{t(LEVELS.find((l) => l.id === detail)!.note)}</p>
         </section>
         <section className="notes" aria-live="polite">
-          {!lines ? <p>{t("Finding the lines…")}</p> : <p>{looking ? t("Looking for the main subject…") : describe(lines, scope, t)}</p>}
-          {notes.map((n) => <p key={n}>{n}</p>)}
+          {!lines || looking ? <p><span className="spinner" aria-hidden="true" style={{ width: 16, height: 16 }} />{!lines ? t("Finding the lines…") : t("Looking for the main subject…")}</p> : <p><Icon name="sparkle" size={16} />{describe(lines, scope, t)}</p>}
+          {notes.map((n) => <p key={n}><Icon name="info" size={16} />{n}</p>)}
         </section>
         <div className="end">
             <label className="check">
               <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
               <span>{t("Share in the public gallery once it is approved. Pictures with faces or nudity stay private.")}</span>
             </label>
-          {(error || openError) && <p className="alert" role="alert">{error ?? t(openError!)}</p>}
-          <button className="solid" onClick={make} disabled={!!busy}>{busy ? t("Making your lesson") : t("Make my lesson")}</button>
-          <button className="plain" onClick={() => pick()} disabled={!!busy}>{t("Choose another image")}</button>
+          {(error || openError) && <p className="alert" role="alert"><Icon name="info" />{error ?? t(openError!)}</p>}
+          <button className="solid big" onClick={make} disabled={!!busy} aria-busy={!!busy}>{busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="sparkle" />}{busy ? t("Making your lesson") : t("Make my lesson")}</button>
+          <button className="plain" onClick={() => pick()} disabled={!!busy}><Icon name="image" size={16} />{t("Choose another image")}</button>
         </div>
       </div>
     </main>

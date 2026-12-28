@@ -41,10 +41,43 @@ Open http://localhost:3000. Without a database, lessons are kept in `.data/`.
 | `REVIEWERS` | no | More reviewers, as `Name:key, Name:key`. Every decision is logged with a name and can be undone. |
 | `KEEP_DAYS` | no | Private lessons are deleted this many days after they were last opened. Default 90, four times as long with a private code, 0 keeps them for ever. |
 | `MONGODB_DB` | no | Database name, if it is not in the address. |
+| `RATE_SALT` | recommended | A long random value. Visitor addresses are turned into daily one-way codes with it for the limits. |
+| `SITE_URL` | with a custom domain | The public address, such as `https://contour.example`. Share previews, the sitemap and robots.txt use it. Vercel's production domain is used when it is empty. |
+| `CONTACT_EMAIL` | recommended | Shown on `/privacy` so visitors can ask about their data or a picture. |
 
 3. In MongoDB Atlas, open **Network Access** and allow Vercel to connect. Vercel has no fixed addresses by default, so this usually means `0.0.0.0/0` with a strong password and a database user limited to this one database.
 
 Without a database the app still works on Vercel, but a lesson only lives in the open tab. Collections and indexes are created on first use. Daily limits per visitor can be changed, see `.env.example`.
+
+## Before going live
+
+- **Checks on every change.** `.github/workflows/ci.yml` runs the typecheck, the tests and a production build on every pushed branch. In GitHub, *Settings, Branches*, you can require it to pass before merging.
+- **Settings check.** When the server starts it writes a `[config]` warning to the logs for each missing or weak setting (no database, no `ADMIN_KEY`, no `RATE_SALT`, a limit that is not a number). Look for them in Vercel under *Logs*.
+- **Errors.** Every server error is logged as one line of JSON with a `digest`. The same code is shown to the visitor on the error page, so a report can be matched to its log line.
+- **Health check.** `GET /api/health` answers 200 when lessons can be saved and 503 when the database cannot be reached. Point an uptime monitor at it.
+- **Search and sharing.** `robots.txt`, `sitemap.xml`, a web app manifest and a share picture are made by the app. Previews ask search engines to stay away; only the production deployment is open to them.
+- **Privacy.** `/privacy` says what is kept and for how long, using the real `KEEP_DAYS`. It is linked from the footer. Change it together with the code.
+- **Security headers.** A content policy, HTTPS only (HSTS), no framing, no cross-window access, and no camera data in uploads.
+
+## Example lessons
+
+`npm run examples` renders original still lifes (fruit, cups, bottles, books and more, in many arrangements, colours and lights) and turns each into a full lesson with the same code that handles an upload. They appear in the gallery with an **Example** tag and are never presented as something a visitor shared.
+
+```bash
+npm run examples -- --preview 12            # writes 12 pictures to .data/examples to look at first
+npm run examples -- --count 240             # adds examples 1 to 240 to the local folder
+MONGODB_URI=... npm run examples -- --count 240 --yes   # the same into the live database
+npm run examples -- --remove --yes          # takes every example out again
+```
+
+The same number always gives the same picture and id, so running it twice adds nothing twice. Rendering is slow, from several seconds to about a minute per example depending on the computer, so 240 can take an hour or more. `--fast` makes smaller pictures quicker.
+
+## Help, the helper and search engines
+
+- `lib/help/data.ts` holds about 80 questions and answers in English and Mongolian. They are shown on `/help`, six of them on the home page, and in `/llms.txt`.
+- The **Ask** button opens a small helper that searches those answers (BM25 ranking with typo tolerance, no AI model, nothing leaves the browser). It says when it is not sure.
+- Pages carry schema.org data: the site and app on the home page, the questions on `/help` and the home page, and each built-in or example lesson as a how-to with its seven steps. Link previews show the lesson's own picture.
+- Change an answer together with the code it describes. `tests/help.test.ts` checks that every entry has both languages and that common questions find the right answer.
 
 ## Who can see a picture
 

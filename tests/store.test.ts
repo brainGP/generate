@@ -14,6 +14,7 @@ const lesson = (ownerId: string): StoredLesson => ({
 
 async function contract(s: Store) {
   const me = crypto.randomUUID(), other = crypto.randomUUID(), a = lesson(me), pic = Buffer.from([255, 216, 1, 2, 3]);
+  await s.ping();
   await s.insert(a, pic);
   assert.deepEqual(await s.image(a.id), pic);
   assert.equal((await s.find(a.id))?.ownerId, me);

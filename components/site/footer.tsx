@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useInsert } from "@/components/insert/provider";
 import { useT } from "./lang";
@@ -21,6 +22,7 @@ export function Footer() {
       <div className="footer-low">
         <p className="read">{t("Your pictures are private unless you share them.")}</p>
         <p className="read">{t("Shared pictures are checked first and can be reported by anyone.")}</p>
+        <span className="footer-links"><Link href="/help">{t("Help")}</Link><Link href="/privacy">{t("Privacy")}</Link><a href="/llms.txt">llms.txt</a></span>
       </div>
       <Wordmark />
     </footer>

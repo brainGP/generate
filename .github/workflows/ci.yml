@@ -1,0 +1,38 @@
+# Checks every pushed branch before it can reach the live site:
+# types, tests (including the Mongolian translations) and a full production build.
+# The result shows next to each commit and on pull requests.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Example lessons script
+        # Two small examples into a local folder: checks rendering, lesson building and storing end to end.
+        run: npm run examples -- --count 2 --fast
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

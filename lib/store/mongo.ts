@@ -1,4 +1,4 @@
-import { Binary, MongoClient, type Collection } from "mongodb";
+import { Binary, MongoClient, type Collection, type Db } from "mongodb";
 import type { CardRow, Decision, Store, StoredLesson } from "./types";
 
 type LessonDoc = Omit<StoredLesson, "id"> & { _id: string };
@@ -9,11 +9,12 @@ type DecisionDoc = Decision & { expires: Date };
 type ReportDoc = { _id: string; lessonId: string; at: Date };
 type UsageDoc = { _id: string; count: number; expires: Date };
 
-const CARD = { title: 1, meta: 1, width: 1, height: 1, preview: 1, createdAt: 1, expiresAt: 1 } as const;
-const toCard = ({ _id, ...d }: Pick<LessonDoc, "_id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt">): CardRow => ({ id: _id, ...d });
+const CARD = { title: 1, meta: 1, width: 1, height: 1, preview: 1, createdAt: 1, expiresAt: 1, example: 1 } as const;
+const toCard = ({ _id, ...d }: Pick<LessonDoc, "_id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt" | "example">): CardRow => ({ id: _id, ...d });
 
 export class MongoStore implements Store {
   private constructor(
+    private db: Db,
     private lessons: Collection<LessonDoc>, private images: Collection<ImageDoc>,
     private reports: Collection<ReportDoc>, private usage: Collection<UsageDoc>,
     private drawings: Collection<DrawingDoc>, private codes: Collection<CodeDoc>, private decided: Collection<DecisionDoc>,
@@ -25,7 +26,7 @@ export class MongoStore implements Store {
     // Use the database named in the address; otherwise keep everything in one called "contour".
     const named = /^mongodb(?:\+srv)?:\/\/[^/]+\/([^/?]+)/.exec(url)?.[1];
     const db = client.db(process.env.MONGODB_DB || (named ? decodeURIComponent(named) : "contour"));
-    const s = new MongoStore(db.collection("contour_lessons"), db.collection("contour_images"), db.collection("contour_reports"), db.collection("contour_usage"),
+    const s = new MongoStore(db, db.collection("contour_lessons"), db.collection("contour_images"), db.collection("contour_reports"), db.collection("contour_usage"),
       db.collection("contour_drawings"), db.collection("contour_codes"), db.collection("contour_decisions"));
     await Promise.all([
       s.lessons.createIndex({ ownerId: 1, createdAt: -1 }),
@@ -122,6 +123,8 @@ export class MongoStore implements Store {
     }
   }
   async drawing(lessonId: string, method: string) { const d = await this.drawings.findOne({ _id: `${lessonId}:${method}` }); return d ? { data: Buffer.from(d.data.buffer), at: d.at } : null; }
+
+  async ping() { await this.db.command({ ping: 1 }); }
 
   async hit(key: string, day: string) {
     const d = await this.usage.findOneAndUpdate(

@@ -1,8 +1,10 @@
 import type { Words } from ".";
+import { examples } from "./mn-examples";
 import { samples } from "./mn-samples";
 
 /** Mongolian. The English text is the key; `tests/words.test.ts` fails when one is missing. */
 export const mn: Words = {
+  ...examples,
   ...samples,
 
   // Site
@@ -222,4 +224,58 @@ export const mn: Words = {
   "Five greys": "Таван саарал", "Leave the first box white. Make each box darker than the one before, up to your darkest dark.": "Эхний хайрцгийг цагаан үлдээ. Дараагийн бүрийг өмнөхөөсөө бараан болгож, хамгийн бараан хүртэл хүр.", "Drawings look flat when every shadow is the same grey.": "Бүх сүүдэр ижил саарал бол зураг хавтгай харагддаг.",
   "Fill the squares on the paper first, then check them.": "Эхлээд цаасан дээрх дөрвөлжнүүдийг дүүргээд, дараа нь шалгаарай.", "Some parts are still bare. Fill each square right up to its edges.": "Зарим хэсэг хоосон байна. Дөрвөлжин бүрийг ирмэг хүртэл нь дүүргээрэй.", "The tone runs over the edges. Slow down near the border and turn the stroke there.": "Өнгө ирмэгээс халисан байна. Хүрээний ойролцоо удаашруулж, зураасаа тэнд эргүүлээрэй.", "The tone is patchy. Go over the pale parts lightly instead of pressing harder.": "Өнгө жигд бус байна. Хүчтэй дарахын оронд цайвар хэсгүүдийг хөнгөн давхарлаарай.", "Each square is even, but they do not match. Aim for the same grey in all three.": "Дөрвөлжин бүр жигд ч хоорондоо таарахгүй байна. Гурвууланг нь ижил саарал болгоорой.", "Even from edge to edge. That is what a calm shadow looks like.": "Ирмэгээс ирмэг хүртэл жигд. Тайван сүүдэр яг ийм харагддаг.",
   "Shade the boxes on the paper first, then check them.": "Эхлээд цаасан дээрх хайрцгуудыг сүүдэрлээд, дараа нь шалгаарай.", "The first box should stay clean paper. White is one of your greys too.": "Эхний хайрцаг цэвэр цаасаар үлдэх ёстой. Цагаан ч бас таны нэг өнгө.", "Box {n} is not darker than the one before it. Add another layer to it.": "{n}-р хайрцаг өмнөхөөсөө бараан биш байна. Дахин нэг давхарга нэмээрэй.", "The steps are clear, but the last box could be much darker. Take a softer pencil and add layers.": "Шатлал тодорхой байна, гэхдээ сүүлчийн хайрцаг илүү бараан байж болно. Зөөлөн харандаа авч давхарлаарай.", "The order is right. Now make the jumps between the boxes equally large.": "Дараалал зөв. Одоо хайрцаг хоорондын зөрүүг ижил болгоорой.", "Five clear steps from white to dark. Use the darkest one sparingly.": "Цагаанаас бараан хүртэл таван тод шат. Хамгийн барааныг нь бага хэрэглээрэй.",
+  // Redesign
+  "Private by default. No account needed.": "Анхнаасаа зөвхөн танд харагдана. Бүртгэл хэрэггүй.",
+  "Insert a picture": "Зураг оруулна", "Choose, drop, paste or photograph it. Frame one part if you like.": "Сонгох, чирж тавих, буулгах эсвэл зургаа авна. Хүсвэл зөвхөн нэг хэсгийг нь хүрээлээрэй.",
+  "Choose how to learn": "Сурах аргаа сонгоно", "Big to small, square by square, or light and dark. Each one is shown on your own picture.": "Томоос жижиг рүү, дөрвөлжин дөрвөлжнөөр, эсвэл гэрэл ба сүүдрээр. Аль нь ч таны өөрийн зураг дээр харагдана.",
+  "Draw it part by part": "Хэсэг хэсгээр нь зурна", "Follow each line, check it against the photo, and let the help fade as you improve.": "Шугам бүрийг даган зурж, зурагтай харьцуулан шалгаад, сайжрах тусам тусламжаа багасгаарай.",
+  "Start with a sample, or open one of your own.": "Жишээгээр эхлэх эсвэл өөрийнхөө хичээлийг нээгээрэй.",
+  "JPEG, PNG or WebP, up to 40 MB.": "JPEG, PNG эсвэл WebP, 40 MB хүртэл.",
+  "Opening the lesson": "Хичээлийг нээж байна", "Pencil": "Харандаа",
+  "Each way is shown on your own picture. You can switch at any time.": "Арга бүрийг таны өөрийн зураг дээр харуулна. Хүссэн үедээ сольж болно.",
+  "Start with this": "Үүгээр эхлэх",
+
+  // Production: errors and the privacy page
+  "Error code {code}": "Алдааны код {code}",
+  "Privacy": "Нууцлал", "What Contour keeps, for how long, and how to remove it.": "Contour юуг, хэр удаан хадгалдаг, түүнийг хэрхэн устгах вэ.",
+  "Updated {date}": "Шинэчилсэн: {date}",
+  "Contour is made so that what you insert and draw stays yours. This page says what is kept, for how long, and how to remove it.": "Contour-т оруулж, зурсан зүйл тань зөвхөн танынх байхаар бүтээгдсэн. Энэ хуудсанд юу, хэр удаан хадгалагддаг, түүнийг хэрхэн устгахыг бичсэн.",
+  "What is kept": "Юу хадгалагддаг вэ",
+  "The pictures you insert and the lessons made from them. Location and camera data are removed from every picture before it is kept.": "Таны оруулсан зураг болон түүнээс үүссэн хичээлүүд. Зураг бүрийг хадгалахаас өмнө байршил болон камерын мэдээллийг устгадаг.",
+  "What you draw on a lesson, on the server too once you have a private code, so it opens on your other devices.": "Хичээл дээр зурсан зүйл тань. Хувийн кодтой болсны дараа бусад төхөөрөмж дээрээ нээгдэхийн тулд серверт ч хадгалагдана.",
+  "Your private code only as a one-way hash. The code itself is shown to you once and never kept.": "Таны хувийн код зөвхөн буцааж тайлах боломжгүй хэш хэлбэрээр хадгалагдана. Кодыг өөрийг нь танд нэг л удаа харуулдаг бөгөөд хаана ч хадгалдаггүй.",
+  "There is no account, no email and no password. There is no advertising, analytics or tracking code.": "Бүртгэл, и-мэйл, нууц үг хэрэггүй. Зар сурталчилгаа, статистик цуглуулах эсвэл хянах код байхгүй.",
+  "Cookies": "Күүки", "Contour uses only the cookies it needs to work:": "Contour зөвхөн ажиллахад шаардлагатай күүкиг ашигладаг:",
+  "A random id that ties your lessons to this browser.": "Таны хичээлүүдийг энэ хөтөчтэй холбодог санамсаргүй дугаар.",
+  "Your language, if you choose one.": "Таны сонгосон хэл, хэрэв сонгосон бол.",
+  "A sign-in for the people who approve shared pictures.": "Хуваалцсан зургийг зөвшөөрдөг хүмүүсийн нэвтрэлт.",
+  "Your internet address": "Таны интернэт хаяг",
+  "It is used to count daily limits, so that one visitor cannot use up the site. It is turned into a one-way code that changes every day, and the address itself is never stored.": "Нэг зочин сайтыг дангаараа ашиглаж дуусгахгүйн тулд өдрийн хязгаарыг тоолоход ашигладаг. Хаягийг өдөр бүр өөрчлөгддөг, буцааж тайлах боломжгүй код болгодог бөгөөд хаягийг өөрийг нь хэзээ ч хадгалдаггүй.",
+  "How long it is kept": "Хэр удаан хадгалагддаг вэ",
+  "A private lesson is deleted {days} days after you last opened it, or four times as long once you have a private code.": "Хувийн хичээлийг хамгийн сүүлд нээснээс хойш {days} хоногийн дараа устгадаг. Хувийн кодтой бол дөрөв дахин удаан хадгална.",
+  "Private lessons are kept until you delete them.": "Хувийн хичээлүүдийг та устгах хүртэл хадгална.",
+  "A shared lesson stays until you delete it or make it private again.": "Хуваалцсан хичээл та устгах эсвэл дахин хувийн болгох хүртэл хадгалагдана.",
+  "Decisions about shared pictures are logged with the reviewer's name for one year.": "Хуваалцсан зургийн талаарх шийдвэрийг шалгагчийн нэрийн хамт нэг жил тэмдэглэж хадгална.",
+  "Sharing": "Хуваалцах",
+  "Nothing is public unless you share it. A shared picture is first checked automatically for nudity and faces, and then a person approves it. Anyone can report a shared picture, and three reports take it out of the gallery until it is looked at again.": "Та хуваалцахгүй бол юу ч нийтэд харагдахгүй. Хуваалцсан зургийг эхлээд нүцгэн дүрс болон нүүр царай байгаа эсэхийг автоматаар шалгаж, дараа нь хүн зөвшөөрдөг. Хуваалцсан зургийн талаар хэн ч гомдол мэдүүлж болох бөгөөд гурван гомдол ирвэл дахин шалгах хүртэл нийтийн сангаас хасагдана.",
+  "Removing your data": "Мэдээллээ устгах",
+  "Delete a lesson on its last page. Its picture and drawings are removed with it, at once.": "Хичээлийг сүүлийн хуудсан дээр нь устгаарай. Зураг болон зурсан зүйл нь хамт шууд устна.",
+  "If you clear this site's cookies without a private code, this browser can no longer open your lessons. They are then deleted on the usual schedule.": "Хувийн кодгүйгээр энэ сайтын күүкиг устгавал энэ хөтөч таны хичээлүүдийг дахин нээж чадахгүй. Тэдгээр нь ердийн хугацаандаа устгагдана.",
+  "Where it is kept": "Хаана хадгалагддаг вэ",
+  "The site runs on Vercel and lessons are stored in a MongoDB database. These services handle the data only to run Contour.": "Сайт Vercel дээр ажилладаг бөгөөд хичээлүүд MongoDB өгөгдлийн санд хадгалагддаг. Эдгээр үйлчилгээ мэдээллийг зөвхөн Contour-ыг ажиллуулахад ашигладаг.",
+  "Questions": "Асуулт",
+  "Write about your data, or about a picture in the gallery, to": "Мэдээллийнхээ эсвэл нийтийн сан дахь зургийн талаар дараах хаягаар бичээрэй:",
+
+  // Help, the helper chat and example lessons
+  "Contour": "Contour", "Help": "Тусламж", "Topics": "Сэдвүүд", "Open": "Нээх", "Related": "Холбоотой", "Show more": "Цааш үзэх",
+  "Questions and answers": "Асуулт, хариулт", "All questions": "Бүх асуулт",
+  "Answers about Contour, the three ways to learn, pencils, drawing tips, practice and privacy.": "Contour, сурах гурван арга, харандаа, зурах зөвлөгөө, дасгал болон нууцлалын тухай хариултууд.",
+  "The helper button at the bottom of the page answers from the same list.": "Хуудасны доод хэсгийн туслах товч яг энэ жагсаалтаас хариулдаг.",
+  "A step-by-step drawing lesson: {level}, about {n} minutes, from the first frame to the last shadow.": "Алхам алхмаар зурах хичээл: {level}, ойролцоогоор {n} минут, эхний хүрээнээс сүүлчийн сүүдэр хүртэл.",
+  "Contour helper": "Contour туслах", "Ask": "Асуух", "Ask a question": "Асуултаа бичнэ үү",
+  "Automatic answers from Contour's help pages. Not a person and not an AI model.": "Contour-ын тусламжийн хуудаснаас автоматаар хариулна. Хүн ч биш, хиймэл оюун ч биш.",
+  "Hello. Ask me about Contour, the drawing steps, pencils or privacy.": "Сайн байна уу. Contour, зурах алхмууд, харандаа эсвэл нууцлалын талаар асуугаарай.",
+  "I am not sure about that. I only know Contour's help answers, so try other words or one of these:": "Үүнийг сайн мэдэхгүй байна. Би зөвхөн Contour-ын тусламжийн хариултуудыг мэддэг тул өөр үгээр эсвэл эдгээрийн аль нэгээр асуугаарай:",
+  "Loading the answers…": "Хариултуудыг ачаалж байна…", "Read on the help page": "Тусламжийн хуудаснаас унших",
+  "You are welcome. Happy drawing.": "Зүгээр дээ. Сайхан зураарай.",
 };
