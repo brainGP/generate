@@ -36,6 +36,7 @@ export function LessonCard({ card, lead = false, loop = false }: { card: Card; l
           return <path key={i} d={toPath(s)} pathLength={1} style={{ "--t": `${t.toFixed(3)}s`, "--d": `${d.toFixed(3)}s` } as React.CSSProperties} />;
         })}
       </svg>
+      {card.example && <span className="tag">{t("Example")}</span>}
       <span className="label"><b>{t(card.title)}</b><span>{card.left ? t("Deleted in {n} days", { n: card.left }) : meta}</span></span>
     </Link>
   );

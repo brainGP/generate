@@ -5,6 +5,7 @@ import { english, LANG_COOKIE, translator, type Lang, type T, type Words } from 
 
 const Ctx = createContext<{ lang: Lang; t: T }>({ lang: "en", t: english });
 export const useT = () => useContext(Ctx).t;
+export const useLang = () => useContext(Ctx).lang;
 
 export function LangProvider({ lang, words, children }: { lang: Lang; words: Words | null; children: React.ReactNode }) {
   const value = useMemo(() => ({ lang, t: translator(words) }), [lang, words]);

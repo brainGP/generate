@@ -1,8 +1,10 @@
 import type { Words } from ".";
+import { examples } from "./mn-examples";
 import { samples } from "./mn-samples";
 
 /** Mongolian. The English text is the key; `tests/words.test.ts` fails when one is missing. */
 export const mn: Words = {
+  ...examples,
   ...samples,
 
   // Site
@@ -263,4 +265,17 @@ export const mn: Words = {
   "The site runs on Vercel and lessons are stored in a MongoDB database. These services handle the data only to run Contour.": "Сайт Vercel дээр ажилладаг бөгөөд хичээлүүд MongoDB өгөгдлийн санд хадгалагддаг. Эдгээр үйлчилгээ мэдээллийг зөвхөн Contour-ыг ажиллуулахад ашигладаг.",
   "Questions": "Асуулт",
   "Write about your data, or about a picture in the gallery, to": "Мэдээллийнхээ эсвэл нийтийн сан дахь зургийн талаар дараах хаягаар бичээрэй:",
+
+  // Help, the helper chat and example lessons
+  "Contour": "Contour", "Help": "Тусламж", "Topics": "Сэдвүүд", "Open": "Нээх", "Related": "Холбоотой", "Show more": "Цааш үзэх",
+  "Questions and answers": "Асуулт, хариулт", "All questions": "Бүх асуулт",
+  "Answers about Contour, the three ways to learn, pencils, drawing tips, practice and privacy.": "Contour, сурах гурван арга, харандаа, зурах зөвлөгөө, дасгал болон нууцлалын тухай хариултууд.",
+  "The helper button at the bottom of the page answers from the same list.": "Хуудасны доод хэсгийн туслах товч яг энэ жагсаалтаас хариулдаг.",
+  "A step-by-step drawing lesson: {level}, about {n} minutes, from the first frame to the last shadow.": "Алхам алхмаар зурах хичээл: {level}, ойролцоогоор {n} минут, эхний хүрээнээс сүүлчийн сүүдэр хүртэл.",
+  "Contour helper": "Contour туслах", "Ask": "Асуух", "Ask a question": "Асуултаа бичнэ үү",
+  "Automatic answers from Contour's help pages. Not a person and not an AI model.": "Contour-ын тусламжийн хуудаснаас автоматаар хариулна. Хүн ч биш, хиймэл оюун ч биш.",
+  "Hello. Ask me about Contour, the drawing steps, pencils or privacy.": "Сайн байна уу. Contour, зурах алхмууд, харандаа эсвэл нууцлалын талаар асуугаарай.",
+  "I am not sure about that. I only know Contour's help answers, so try other words or one of these:": "Үүнийг сайн мэдэхгүй байна. Би зөвхөн Contour-ын тусламжийн хариултуудыг мэддэг тул өөр үгээр эсвэл эдгээрийн аль нэгээр асуугаарай:",
+  "Loading the answers…": "Хариултуудыг ачаалж байна…", "Read on the help page": "Тусламжийн хуудаснаас унших",
+  "You are welcome. Happy drawing.": "Зүгээр дээ. Сайхан зураарай.",
 };

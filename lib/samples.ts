@@ -16,7 +16,7 @@ export const findSample = (id: string): LessonView | null =>
 export const sampleCards: LessonCard[] = SAMPLE_IDS.map((id) => {
   const { geometry: g, coaching: c } = all[id];
   return {
-    id, title: c.title, meta: `${c.difficulty}, ${c.minutes} min`, width: g.width, height: g.height, image: `/samples/${id}.webp`,
+    id, example: true as const, title: c.title, meta: `${c.difficulty}, ${c.minutes} min`, width: g.width, height: g.height, image: `/samples/${id}.webp`,
     strokes: [...g.strokes.outline, ...g.strokes.forms, ...g.strokes.details, ...g.strokes.shade].map((s) => s.map(Math.round)),
   };
 });

@@ -31,8 +31,9 @@ const HOW: { icon: IconName; title: string; text: string }[] = [
   { icon: "pencil", title: "Draw it part by part", text: "Follow each line, check it against the photo, and let the help fade as you improve." },
 ];
 
-export function Gallery({ tab, hero, counts, cards, keep }: {
+export function Gallery({ tab, hero, counts, cards, keep, more }: {
   tab: Tab; /** Draws itself beside the headline. */ hero: Card | null; counts: Record<Tab, number>; cards: Card[]; /** Shown under your own lessons. */ keep?: React.ReactNode;
+  /** Address of the next page of the gallery, when there is one. */ more?: string | null;
 }) {
   const t = useT(), { pick } = useInsert(), shown = tab === "all" && hero ? cards.filter((c) => c.id !== hero.id) : cards;
   return (
@@ -80,6 +81,7 @@ export function Gallery({ tab, hero, counts, cards, keep }: {
                 )}
               </div>
             ))}
+            {more && <p className="more"><Link className="plain big" href={more} scroll={false}><Icon name="image" />{t("Show more")}</Link></p>}
           </div>
         ) : tab === "yours" && (
           <div className="empty">

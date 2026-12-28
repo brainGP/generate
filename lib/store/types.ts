@@ -22,10 +22,12 @@ export type StoredLesson = {
   createdAt: Date;
   /** When a private lesson is deleted. Null or missing while it is shared, or when lessons are kept forever. */
   expiresAt?: Date | null;
+  /** One of Contour's own example lessons, added by `npm run examples`. Always shown as an example. */
+  example?: boolean;
 };
 /** What a reviewer decided, kept so that several people can work together and undo mistakes. */
 export type Decision = { lessonId: string; by: string; approved: boolean; at: Date };
-export type CardRow = Pick<StoredLesson, "id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt">;
+export type CardRow = Pick<StoredLesson, "id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt" | "example">;
 
 export interface Store {
   insert(l: StoredLesson, image: Buffer): Promise<void>;

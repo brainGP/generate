@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import type { CardRow, Decision, Store, StoredLesson } from "./types";
 
-const toCard = ({ id, title, meta, width, height, preview, createdAt, expiresAt }: StoredLesson): CardRow => ({ id, title, meta, width, height, preview, createdAt, expiresAt });
+const toCard = ({ id, title, meta, width, height, preview, createdAt, expiresAt, example }: StoredLesson): CardRow => ({ id, title, meta, width, height, preview, createdAt, expiresAt, example });
 
 /** Keeps everything in a local folder so the project runs without a database. For development only: dates are stored, but nothing is ever deleted by itself. */
 export class FileStore implements Store {

@@ -29,6 +29,9 @@ jobs:
         run: npm run typecheck
       - name: Tests
         run: npm test
+      - name: Example lessons script
+        # Two small examples into a local folder: checks rendering, lesson building and storing end to end.
+        run: npm run examples -- --count 2 --fast
       - name: Production build
         run: npm run build
         env:

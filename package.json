@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "moderate": "tsx scripts/moderate.ts",
-    "samples": "node scripts/render-samples.mjs && tsx scripts/build-samples.ts"
+    "samples": "node scripts/render-samples.mjs && tsx scripts/build-samples.ts",
+    "examples": "tsx --conditions=react-server scripts/examples/seed.ts"
   },
   "dependencies": {
     "@tensorflow/tfjs-backend-wasm": "^4.22.0",

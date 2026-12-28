@@ -59,6 +59,26 @@ Without a database the app still works on Vercel, but a lesson only lives in the
 - **Privacy.** `/privacy` says what is kept and for how long, using the real `KEEP_DAYS`. It is linked from the footer. Change it together with the code.
 - **Security headers.** A content policy, HTTPS only (HSTS), no framing, no cross-window access, and no camera data in uploads.
 
+## Example lessons
+
+`npm run examples` renders original still lifes (fruit, cups, bottles, books and more, in many arrangements, colours and lights) and turns each into a full lesson with the same code that handles an upload. They appear in the gallery with an **Example** tag and are never presented as something a visitor shared.
+
+```bash
+npm run examples -- --preview 12            # writes 12 pictures to .data/examples to look at first
+npm run examples -- --count 240             # adds examples 1 to 240 to the local folder
+MONGODB_URI=... npm run examples -- --count 240 --yes   # the same into the live database
+npm run examples -- --remove --yes          # takes every example out again
+```
+
+The same number always gives the same picture and id, so running it twice adds nothing twice. Each picture takes a few seconds; `--fast` makes smaller ones.
+
+## Help, the helper and search engines
+
+- `lib/help/data.ts` holds about 80 questions and answers in English and Mongolian. They are shown on `/help`, five of them on the home page, and in `/llms.txt`.
+- The **Ask** button opens a small helper that searches those answers (BM25 ranking with typo tolerance, no AI model, nothing leaves the browser). It says when it is not sure.
+- Pages carry schema.org data: the site and app on the home page, the questions on `/help` and the home page, and each built-in or example lesson as a how-to with its seven steps. Link previews show the lesson's own picture.
+- Change an answer together with the code it describes. `tests/help.test.ts` checks that every entry has both languages and that common questions find the right answer.
+
 ## Who can see a picture
 
 - Private by default. Only the browser that inserted it can open it.

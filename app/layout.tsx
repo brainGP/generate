@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { Helper } from "@/components/help/helper";
 import { InsertProvider } from "@/components/insert/provider";
 import { LangProvider } from "@/components/site/lang";
 import { Nav } from "@/components/site/nav";
@@ -31,5 +32,5 @@ export const viewport: Viewport = {
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { lang, words } = await getLang();
-  return <html lang={lang} className={sans.variable}><body><LangProvider lang={lang} words={words}><InsertProvider><Nav />{children}</InsertProvider></LangProvider></body></html>;
+  return <html lang={lang} className={sans.variable}><body><LangProvider lang={lang} words={words}><InsertProvider><Nav />{children}<Helper /></InsertProvider></LangProvider></body></html>;
 }

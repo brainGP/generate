@@ -9,8 +9,8 @@ type DecisionDoc = Decision & { expires: Date };
 type ReportDoc = { _id: string; lessonId: string; at: Date };
 type UsageDoc = { _id: string; count: number; expires: Date };
 
-const CARD = { title: 1, meta: 1, width: 1, height: 1, preview: 1, createdAt: 1, expiresAt: 1 } as const;
-const toCard = ({ _id, ...d }: Pick<LessonDoc, "_id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt">): CardRow => ({ id: _id, ...d });
+const CARD = { title: 1, meta: 1, width: 1, height: 1, preview: 1, createdAt: 1, expiresAt: 1, example: 1 } as const;
+const toCard = ({ _id, ...d }: Pick<LessonDoc, "_id" | "title" | "meta" | "width" | "height" | "preview" | "createdAt" | "expiresAt" | "example">): CardRow => ({ id: _id, ...d });
 
 export class MongoStore implements Store {
   private constructor(

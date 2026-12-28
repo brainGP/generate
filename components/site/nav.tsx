@@ -18,6 +18,7 @@ export function Nav() {
       <nav className="nav-links" aria-label={t("Main")}>
         <Link href="/" aria-current={here("/")}><Icon name="image" size={16} />{t("Gallery")}</Link>
         <Link href="/practice" aria-current={here("/practice")}><Icon name="pencil" size={16} />{t("Practice")}</Link>
+        <Link href="/help" className="nav-help" aria-current={here("/help")}><Icon name="help" size={16} />{t("Help")}</Link>
       </nav>
       <div className="nav-end">
         <LangSwitch />

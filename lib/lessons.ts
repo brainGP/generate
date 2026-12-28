@@ -1,5 +1,6 @@
 import "server-only";
 import type { Geometry, Lesson, Stroke } from "./engine/types";
+import { EXAMPLE_OWNER } from "./examples";
 import { isUuid } from "./ids";
 import { hasReviewer, manualReview } from "./admin";
 import { limit } from "./limit";
@@ -10,11 +11,11 @@ import type { LessonCard, LessonView } from "./view";
 export const MAX_LESSONS = 100;
 const REPORTS_TO_HIDE = 3;
 
-const previewOf = (g: Geometry): Stroke[] =>
+export const previewOf = (g: Geometry): Stroke[] =>
   [...g.strokes.outline.slice(0, 60), ...g.strokes.forms.slice(0, 80), ...g.strokes.details.slice(0, 60)].map((s) => s.map(Math.round));
 const toCard = (r: CardRow): LessonCard => ({
   id: r.id, title: r.title, width: r.width, height: r.height, strokes: r.preview, image: `/api/lessons/${r.id}/image`,
-  meta: r.meta, ...(r.expiresAt && +r.expiresAt - Date.now() < 14 * DAY && { left: Math.max(1, Math.ceil((+r.expiresAt - Date.now()) / DAY)) }),
+  meta: r.meta, ...(r.expiresAt && +r.expiresAt - Date.now() < 14 * DAY && { left: Math.max(1, Math.ceil((+r.expiresAt - Date.now()) / DAY)) }), ...(r.example && { example: true as const }),
 });
 const DAY = 86_400_000;
 /** Private lessons are deleted this many days after they were last opened. 0 keeps them forever. */
@@ -39,7 +40,14 @@ async function readable(id: string, owner: string | null) {
 }
 
 export async function listOwn(owner: string | null) { return owner ? ((await (await getStore())?.listOwn(owner, MAX_LESSONS)) ?? []).map(toCard) : []; }
-export async function listPublic() { return ((await (await getStore())?.listPublic(48)) ?? []).map(toCard); }
+/** The newest public lessons, a page of 48 at a time, at most 480. */
+export const PAGE = 48;
+export async function listPublic(pages = 1) { return ((await (await getStore())?.listPublic(PAGE * Math.min(10, Math.max(1, pages)))) ?? []).map(toCard); }
+/** Contour's own example lessons, for the sitemap. Waits at most a few seconds, so a slow database never blocks it. */
+export async function listExamples(): Promise<{ id: string; createdAt: Date }[]> {
+  const rows = await Promise.race([(async () => (await (await getStore())?.listOwn(EXAMPLE_OWNER, 2000)) ?? [])(), new Promise<never>((_, no) => setTimeout(() => no(new Error("timed out")), 5000))]);
+  return rows.filter((r) => r.example).map((r) => ({ id: r.id, createdAt: r.createdAt }));
+}
 export async function countLessons(owner: string) { return (await (await getStore())?.countOwn(owner)) ?? 0; }
 
 export async function saveLesson(owner: string, lesson: Lesson, image: Buffer, check: { shareable: boolean; note: string | null }): Promise<string | null> {
@@ -59,7 +67,7 @@ export async function findLesson(id: string, owner: string | null): Promise<Less
   const { l } = hit, mine = l.ownerId === owner;
   if (mine) await touch(hit.store, l).catch((e) => console.error("[lessons] touch", e));
   const access = !mine ? "guest" : isPublic(l) ? "public" : l.waiting ? "waiting" : "private";
-  return { id, image: `/api/lessons/${id}/image`, access, synced: mine && (await hit.store.hasCode(l.ownerId)), ...l.lesson };
+  return { id, image: `/api/lessons/${id}/image`, access, synced: mine && (await hit.store.hasCode(l.ownerId)), ...l.lesson, ...(l.example && { example: true as const }) };
 }
 export async function findImage(id: string, owner: string | null) { return (await readable(id, owner))?.store.image(id) ?? null; }
 export async function deleteLesson(id: string, owner: string | null) { return isUuid(id) && owner ? ((await (await getStore())?.remove(id, owner)) ?? false) : false; }
