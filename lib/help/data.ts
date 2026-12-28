@@ -60,7 +60,7 @@ export const ENTRIES: Entry[] = [
   { id: "formats", topic: "pictures", kw: "jpg jpeg png webp heic gif file type format size mb файл формат хэмжээ",
     en: ["Which pictures can I use?", "JPEG, PNG or WebP images up to 40 MB. The browser scales them to at most 1280 pixels before sending, and the picture must be at least 64 pixels on each side."],
     mn: ["Ямар зураг ашиглаж болох вэ?", "40 MB хүртэлх JPEG, PNG эсвэл WebP зураг. Хөтөч илгээхээсээ өмнө 1280 пиксел хүртэл жижигрүүлдэг бөгөөд зураг тал бүрдээ дор хаяж 64 пиксел байх ёстой."] },
-  { id: "best-photo", topic: "pictures", faq: true, kw: "good photo quality light contrast sharp сайн зураг гэрэл тод",
+  { id: "best-photo", topic: "pictures", kw: "good photo quality light contrast sharp сайн зураг гэрэл тод",
     en: ["What kind of photo makes the best lesson?", "A sharp photo with light from one side and one clear subject. Strong light and shadow give clearer shapes. Dark, blurred or flat photos give fewer, weaker lines."],
     mn: ["Ямар зураг хамгийн сайн хичээл болдог вэ?", "Нэг талаас гэрэлтэй, нэг тод объекттой, хурц зураг. Хүчтэй гэрэл сүүдэр хэлбэрийг тод болгодог. Харанхуй, бүдэг эсвэл тэгш гэрэлтэй зургаас цөөн, сул шугам гардаг."] },
   { id: "camera", topic: "pictures", kw: "take photo camera phone зураг авах камер",
@@ -127,7 +127,7 @@ export const ENTRIES: Entry[] = [
   { id: "parts", topic: "steps", kw: "part next directions dot start pencil хэсэг дараах заавар",
     en: ["How do the parts of a step work?", "Each part shows where to put the pencil, which way to go and how the line bends, measured from your picture. The dot is where your pencil starts. Press Replay to watch the line again, and Next when you are done."],
     mn: ["Алхмын хэсгүүд яаж ажилладаг вэ?", "Хэсэг бүр харандаагаа хаана тавих, аль зүг рүү явах, шугам хэрхэн нугарахыг таны зургаас хэмжиж харуулдаг. Цэг нь харандаа эхлэх газар. Шугамыг дахин харахын тулд Дахин үзэх товчийг, дуусмагц Дараах товчийг дарна."] },
-  { id: "help-fades", topic: "steps", faq: true, kw: "trace marks look help fade guide зурах тусламж",
+  { id: "help-fades", topic: "steps", kw: "trace marks look help fade guide зурах тусламж",
     en: ["What are Trace, Marks and Look?", "Three levels of help on the paper. Trace shows the lines to follow. Marks shows only the starts, ends and turns. Look shows nothing, and drawing with no help is the goal."],
     mn: ["Дагах, Цэг, Харах гэж юу вэ?", "Цаасан дээрх тусламжийн гурван түвшин. Дагах нь дагаж зурах шугамыг харуулна. Цэг нь зөвхөн эхлэл, төгсгөл, эргэлтийн цэгийг харуулна. Харах нь юу ч харуулахгүй бөгөөд тусламжгүй зурах нь зорилго."] },
   { id: "check", topic: "steps", kw: "check score feedback compare missing шалгах оноо",
@@ -164,7 +164,7 @@ export const ENTRIES: Entry[] = [
     mn: ["Харандаа хэр хурц байх вэ?", "Хүрээ шугам болон нарийн хэсэгт хурц, бараан хэсэгт богино хатуу зураас хийхэд шинээр ирлэсэн байна. Сүүдэрлэхэд урт, мохоо балыг хажуугаар нь тавьбал цаасыг жигд бүрхэнэ."] },
 
   // Tips
-  { id: "measure", topic: "tips", faq: true, kw: "measure proportion arm length sighting хэмжих харьцаа",
+  { id: "measure", topic: "tips", kw: "measure proportion arm length sighting хэмжих харьцаа",
     en: ["How do I get the proportions right?", "Hold your pencil at arm's length, close one eye and compare the width of the subject with its height before you commit. Measure everything against one size you trust, and check often."],
     mn: ["Харьцааг яаж зөв гаргах вэ?", "Харандаагаа сунгасан гартаа барьж, нэг нүдээ аниад, зурахаасаа өмнө объектын өргөнийг өндөртэй нь харьцуул. Бүх зүйлийг итгэлтэй нэг хэмжээтэй харьцуулж хэмжиж, байнга шалгаарай."] },
   { id: "negative", topic: "tips", kw: "negative space gap between shapes хоосон зай",
@@ -205,7 +205,7 @@ export const ENTRIES: Entry[] = [
     mn: ["Эхлээд юу зурах вэ?", "Нэг талаас гэрэлтэй, алим, аяга, лонх зэрэг тод хэлбэртэй энгийн объектууд. Зургийн сан дахь жишээнүүд үүнд зориулагдсан. Дараа нь өөрийн зураг руугаа шилжээрэй."] },
 
   // Practice
-  { id: "practice", topic: "practice", faq: true, href: "/practice", kw: "exercise drill warm up дасгал",
+  { id: "practice", topic: "practice", href: "/practice", kw: "exercise drill warm up дасгал",
     en: ["What is the practice page?", "Seven short exercises for the skills behind every drawing: measuring, blocking in, slow contours, ellipses, small marks, even tone and five greys. It starts with your weakest step from your lessons."],
     mn: ["Дасгалын хуудас гэж юу вэ?", "Зураг бүрийн суурь болох чадваруудад зориулсан долоон богино дасгал: хэмжих, том хэлбэрээр тоймлох, удаан хүрээ шугам, эллипс, жижиг зураас, жигд өнгө, таван саарал. Хичээлүүдээс тань хамгийн сул алхмаар эхэлдэг."] },
   { id: "drill-measure", topic: "practice", kw: "measuring boxes width height хэмжих хайрцаг",
@@ -228,7 +228,7 @@ export const ENTRIES: Entry[] = [
   { id: "where-lessons", topic: "lessons", kw: "my lessons yours find list миний хичээл",
     en: ["Where are my lessons?", "Under Yours in the gallery on the home page. They are private to you and kept in this browser."],
     mn: ["Миний хичээлүүд хаана байна вэ?", "Нүүр хуудасны зургийн сан дахь Таных хэсэгт. Тэдгээр нь зөвхөн танд харагдах бөгөөд энэ хөтөчид хадгалагдана."] },
-  { id: "code", topic: "lessons", faq: true, kw: "private code other device sync transfer хувийн код төхөөрөмж",
+  { id: "code", topic: "lessons", kw: "private code other device sync transfer хувийн код төхөөрөмж",
     en: ["How do I open my lessons on another device?", "Press Make my code under Yours on the home page and write it down, because it is shown only once. Enter the code on the other device to open the same lessons and drawings there. Anyone who has the code can open your lessons."],
     mn: ["Хичээлээ өөр төхөөрөмж дээр яаж нээх вэ?", "Нүүр хуудасны Таных хэсэгт Код үүсгэх товчийг дарж, гарсан кодоо бичиж аваарай, учир нь зөвхөн нэг удаа харагдана. Нөгөө төхөөрөмж дээр кодоо оруулбал ижил хичээл, зургууд нээгдэнэ. Кодыг мэдсэн хүн бүр таны хичээлийг нээж чадна."] },
   { id: "lost-code", topic: "lessons", kw: "lost forgot code recover алдсан мартсан код",

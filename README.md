@@ -74,7 +74,7 @@ The same number always gives the same picture and id, so running it twice adds n
 
 ## Help, the helper and search engines
 
-- `lib/help/data.ts` holds about 80 questions and answers in English and Mongolian. They are shown on `/help`, five of them on the home page, and in `/llms.txt`.
+- `lib/help/data.ts` holds about 80 questions and answers in English and Mongolian. They are shown on `/help`, six of them on the home page, and in `/llms.txt`.
 - The **Ask** button opens a small helper that searches those answers (BM25 ranking with typo tolerance, no AI model, nothing leaves the browser). It says when it is not sure.
 - Pages carry schema.org data: the site and app on the home page, the questions on `/help` and the home page, and each built-in or example lesson as a how-to with its seven steps. Link previews show the lesson's own picture.
 - Change an answer together with the code it describes. `tests/help.test.ts` checks that every entry has both languages and that common questions find the right answer.
