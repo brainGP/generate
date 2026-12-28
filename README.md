@@ -70,7 +70,7 @@ MONGODB_URI=... npm run examples -- --count 240 --yes   # the same into the live
 npm run examples -- --remove --yes          # takes every example out again
 ```
 
-The same number always gives the same picture and id, so running it twice adds nothing twice. Each picture takes a few seconds; `--fast` makes smaller ones.
+The same number always gives the same picture and id, so running it twice adds nothing twice. Rendering is slow, from several seconds to about a minute per example depending on the computer, so 240 can take an hour or more. `--fast` makes smaller pictures quicker.
 
 ## Help, the helper and search engines
 
